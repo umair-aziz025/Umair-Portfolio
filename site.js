@@ -98,7 +98,7 @@
       if(!playing||ctx.currentTime-lastTone<.42)return;
       const note=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
       lastTone=now;
-      note.frequency.value=[220,293.66,329.63,440][detail];
+      note.frequency.value=[220,293.66,329.63,440,392,523.25,196,261.63,220][detail]||220;
       gain.gain.setValueAtTime(0,now);
       gain.gain.linearRampToValueAtTime(.085,now+.055);
       gain.gain.exponentialRampToValueAtTime(.0001,now+1.3);

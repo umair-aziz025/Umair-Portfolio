@@ -512,3 +512,29 @@ figcaption{margin-top:14px;font-size:.72rem}
 #command input{caret-color:var(--warm)}
 @media(prefers-reduced-motion:no-preference){:root{transition:--warm .62s ease-in-out,--gold .62s ease-in-out}}
 @media(prefers-reduced-motion:reduce){.relic,.wings,.wordmark img,#atmosphere,#orbit canvas{transition:none}}
+
+/* The film stays behind live, accessible text and controls. */
+.sequence{display:none}
+.artifact,.stage video{mix-blend-mode:screen;filter:hue-rotate(var(--owl-tone,0deg));pointer-events:none}
+.artifact{display:block;width:100%;height:auto;max-height:34svh;object-fit:contain;margin:1.5rem auto 0}
+.core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;width:115%;max-height:none;z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ .artifact,.stage video{transition:filter .62s ease-in-out}
+ .artifact{animation:levitate 5s ease-in-out infinite alternate}
+ .sequence{display:block;height:240svh;margin:0;pointer-events:none;position:relative;z-index:1}
+ .sequence[data-shots="07 08"]{height:370svh}
+ .stage{position:sticky;top:0;height:100svh;display:grid;place-items:center;isolation:isolate;mix-blend-mode:screen;overflow:clip}
+ .stage video{grid-area:1/1;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;opacity:0;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent),linear-gradient(transparent,#000 8% 92%,transparent);mask-composite:intersect}
+ .stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--warm) 10%,transparent),transparent);opacity:var(--aura,.4)}
+ .stage video:first-child{opacity:1}
+ .cinema #contact{margin-top:65svh}
+ .chapter{padding-top:0}
+ .skills{margin-top:0}
+ #highlights{padding-top:0}
+ @media(max-aspect-ratio:1/1){.stage video{width:var(--zoom,142%);left:50%;translate:-50% 0;mask-image:linear-gradient(transparent,#000 12% 88%,transparent)}}
+}
+@keyframes levitate{from{translate:0 -4px}to{translate:0 6px}}
+@media(prefers-reduced-motion:reduce){.core{position:static;transform:none;width:100%}}
+.stage video{inset:50% auto auto 50%;translate:-50% -50%;width:min(100%,165svh);height:auto;aspect-ratio:16/9;mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent),linear-gradient(transparent,#000 12% 88%,transparent);mask-composite:intersect}
+.artifact{mask-image:radial-gradient(ellipse 55% 55%,black 75%,transparent)}
+@media(max-aspect-ratio:1/1){.stage video{width:var(--zoom,142%);mask-image:linear-gradient(transparent,#000 16% 84%,transparent)}}

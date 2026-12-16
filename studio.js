@@ -214,8 +214,8 @@
   previous=now;
   const sizes=buttons.map(b=>[b.offsetWidth,b.offsetHeight]);
   const pts=buttons.map((b,i)=>{
-   const y=(i-5.5)/6,r=Math.sqrt(1-y*y),a=i*2.4+angle,z=r*Math.cos(a),p=1/(1-.21*z);
-   const x=w*(.5+.365*r*Math.sin(a)*p),v=h*(.5+y*.448*p);
+   const a=i*Math.PI/6+angle,z=Math.sin(a);
+   const x=w*(.5+.416*Math.cos(a)),v=h*(.5+.43*z);
    return [x,v,z]
   });
   // Separate labels in screen space when near and far points cross.
@@ -239,10 +239,72 @@
    b.style.zIndex=Math.round(10+z*9);b.style.opacity=.8+z*.2;
   });
   ctx.strokeStyle='#ffb16e47';ctx.lineWidth=.85;
-  pts.forEach(([x,y],i)=>{for(let j of [i+2,i+3,i+5])if(pts[j]){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...pts[j]);ctx.stroke()}});
+  ctx.beginPath();ctx.ellipse(w/2,h/2,w*.416,h*.43,0,0,2*Math.PI);ctx.stroke();
+  const active=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  if(active>=0){ctx.strokeStyle='#ffb16ea0';ctx.beginPath();ctx.moveTo(w/2,h/2);ctx.lineTo(pts[active][0],pts[active][1]);ctx.stroke()}
  }
  function spin(t){if(!visible)return;if(t-previous>=33)draw(t);if(!reduced.matches)frame=requestAnimationFrame(spin)}
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible){draw();frame=requestAnimationFrame(spin)}}).observe(orbit);
  new ResizeObserver(()=>draw(previous)).observe(orbit);
  reduced.addEventListener('change',()=>{cancelAnimationFrame(frame);if(visible)frame=requestAnimationFrame(spin)})
+})();
+
+// Seek the submitted films at most once per decoded frame, in either direction.
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ const groups=[...document.querySelectorAll('.sequence')].map(el=>{
+  const stage=el.firstElementChild;
+  const clips=[...el.querySelectorAll('video')].map(video=>{
+   let target=0;
+   function seek(){
+    if(video.seeking||video.readyState<1||!Number.isFinite(video.duration))return;
+    const time=Math.min(video.duration-.05,Math.round(target*video.duration*20)/20);
+    if(Math.abs(video.currentTime-time)>.024)video.currentTime=time;
+   }
+   video.addEventListener('seeked',seek);
+   video.addEventListener('loadedmetadata',seek);
+   return {video,set(p){target=p;seek()}};
+  });
+  return {stage,el,clips};
+ });
+ const preload=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting&&!reduced.matches){
+   for(const v of e.target.querySelectorAll('video'))if(!v.hasAttribute('src')){
+    v.muted=true;v.preload='auto';v.src=v.dataset.src;
+   }
+  }
+ },{rootMargin:'110% 0px'});
+ let raf=0,last=-1;
+ function draw(){
+  raf=0;if(reduced.matches)return;
+  for(const {stage,el,clips} of groups){
+   const r=el.getBoundingClientRect(),h=stage.offsetHeight;
+   if(!h||r.top>innerHeight||r.bottom<0)continue;
+   const raw=-r.top/(r.height-h),p=clamp(raw)*clips.length;
+   const index=Math.min(clips.length-1,Math.floor(p));
+   const t=p-index;
+   const n=Number(clips[index].video.dataset.src.slice(6,8));
+   if(raw>0&&raw<1&&last!==n){last=n;dispatchEvent(new CustomEvent('scenechange',{detail:n-3}))}
+   const depth=Math.sin(t*Math.PI);
+   stage.style.setProperty('--aura',.38+.57*depth);
+   const exit=clamp(1-(h-r.bottom)/(.37*h));
+   stage.style.opacity=n===11?exit:1;
+   clips.forEach(({video,set},i)=>{
+    const q=clamp(p-i);
+    const k=Number(video.dataset.src.slice(6,8));
+    const zoom=k===7?1+.36*clamp(q*3):k===11?1+.36*clamp((1-q)*3):k===9?1.6:1.36;
+    video.style.setProperty('--zoom',zoom*100+'%');
+    video.style.transform='scale('+(1+.065*Math.sin(q*Math.PI))+')';
+    video.style.opacity=clips.length===1?1:i===0?clamp((1.025-p)*20):clamp((p-.975)*20);
+    set(q);
+   });
+  }
+ }
+ function request(){if(!raf)raf=requestAnimationFrame(draw)}
+ for(const {el} of groups)preload.observe(el);
+ for(const type of ['scroll','resize','pageshow','load'])window.addEventListener(type,request,{passive:true});
+ reduced.addEventListener('change',()=>{for(const {el} of groups){preload.unobserve(el);preload.observe(el)}request()});
+ new ResizeObserver(request).observe(document.querySelector('main'));
+ request();
 })();
