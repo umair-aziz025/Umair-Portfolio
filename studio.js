@@ -2,6 +2,37 @@
  const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(pointer:fine)');
  const home=$('.hero'), ring=$('#ring'),light=$('#light'),eyes=$('.eyes');
+ // The still and opening reel share the same colour during their crossfade.
+ const owl=$('.hunter'), tones=[165,245,315,360,315,245,165,110,0,110];
+ let phase=0, cycle;
+ function colour(angle){
+  document.body.style.setProperty('--owl-tone',angle+'deg');
+  owl.setAttribute('aria-pressed',String(angle%360!==0));
+ }
+ function amber(){
+  clearInterval(cycle);cycle=null;phase=0;
+  home.classList.remove('night');
+  document.body.style.removeProperty('--owl-tone');
+  owl.setAttribute('aria-pressed','false');
+ }
+ function advance(){colour(tones[phase++ % tones.length])}
+ owl.addEventListener('pointerenter',e=>{
+  if(e.pointerType!=='mouse')return;
+  amber();advance();
+  if(!reduced.matches)cycle=setInterval(advance,1650);
+ });
+ owl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')amber()});
+ owl.addEventListener('click',()=>{
+  if(cycle){advance();return}
+  home.classList.remove('night');
+  advance();
+ });
+ document.addEventListener('pointerdown',e=>{if(phase&&!home.classList.contains('night')&&!owl.contains(e.target))amber()},{passive:true});
+ owl.addEventListener('blur',amber);
+ window.addEventListener('blur',amber);
+ window.addEventListener('scroll',()=>{
+  if(scrollY>home.offsetHeight*.55 && phase)amber();
+ },{passive:true});
  // Fast start, even if media is still arriving.
  if(location.hash || scrollY || reduced.matches) $('#curtain').remove();
  function progress(){
@@ -131,7 +162,9 @@
   if(Object.hasOwn(sections,k)){cmd.close();jump(k);return}
   if(k==='owl'){
    cmd.close();jump('home');
-   const enabled=home.classList.toggle('night');
+   const enabled=!home.classList.contains('night');
+   amber();
+   if(enabled){home.classList.add('night');advance()}
    const status=$('#owlStatus');
    status.textContent=enabled?'Night vision enabled · Run owl again to reset':'Amber vision restored';
    clearTimeout(statusTimer);statusTimer=setTimeout(()=>status.textContent='',3800);return

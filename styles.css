@@ -385,7 +385,10 @@ h1{font-size:min(10.5vw,18svh,11.2rem);line-height:1.18}
 }
 .eyes:before,.eyes:after{content:'';position:absolute;top:42%;left:53%;width:1.4%;aspect-ratio:1;background:radial-gradient(#fffbea,#ffbf5a80 37%,transparent 70%);border-radius:50%;box-shadow:0 0 20px #ff882d88;translate:-50% -50%}
 .eyes:after{left:29%;top:43%}
-.night .hunter{filter:hue-rotate(165deg)}
+.hunter{pointer-events:auto;transition:none}
+.hunter:focus-visible:after{content:"";position:absolute;border:2px solid var(--warm);inset:12% 18% 28%;border-radius:50%}
+.hunter,#film{filter:hue-rotate(var(--owl-tone,0deg));transition:filter .62s ease-in-out}
+@media(prefers-reduced-motion:reduce){.hunter,#film{transition:none}}
 .wave i{animation:none!important}
 .cinema .hero{margin-bottom:0}
 .chapter,.skills,.credentials,.logbook,#experience,#highlights{position:relative;z-index:3;scroll-margin-top:96px}
@@ -498,7 +501,7 @@ figcaption{margin-top:14px;font-size:.72rem}
 #suggestions button:hover{border-color:var(--gold)}
 #output{min-height:62px;font-size:.88rem;margin-top:0}
 #owlStatus:not(:empty){position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:#0d0f12ee;border:1px solid var(--line);padding:12px 20px;z-index:10;text-align:center;color:#edf6ff;font:13px/1.5 var(--mono);border-radius:8px;pointer-events:none}
-body:has(.night) #film{filter:hue-rotate(165deg)}
+
 .rail article span{font:400 .93rem/1.5 var(--sans);color:var(--muted)}
 @media(max-width:1160px){#quick{display:none}#launch{margin-right:10px}}
 @media(max-width:950px){#launch{margin-left:auto;font-size:12px}#launch span{display:none}}
