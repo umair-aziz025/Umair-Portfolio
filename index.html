@@ -9,10 +9,10 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <link rel="preload" as="image" href="assets/hunter.webp" fetchpriority="high">
 <link rel="preload" as="font" href="assets/type/mrs-saint-delafield.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=palette4">
-<script src="motion.js" defer></script>
+<link rel="stylesheet" href="styles.css?v=flow5">
+<script src="motion.js?v=flow5" defer></script>
 <script src="site.js" defer></script>
-<script src="studio.js?v=palette4" defer></script>
+<script src="studio.js?v=flow5" defer></script>
 </head>
 <body>
 <div id="curtain" aria-hidden="true"><img src="assets/mark.svg" alt=""><i></i></div>
@@ -35,9 +35,9 @@
   <div class="bar frame"><a class="wordmark" href="#home" aria-label="Umair Aziz, home"><img src="assets/mark.svg" width="44" height="38" alt=""><span>Umair<span class="warm">.</span></span></a>
   <nav aria-label="Primary" id="navigation">
     <a href="#home" aria-current="location">Home</a>
-    <a href="#about">About</a>
     <a href="#projects">Projects</a>
     <a href="#research">Research</a>
+    <a href="#about">About</a>
     <a href="#skills">Skills</a><a href="#highlights">Highlights</a>
     <a href="#contact" class="mobile-contact">Contact</a>
   </nav>
@@ -68,22 +68,14 @@
       <a aria-label="LinkedIn" href="https://www.linkedin.com/in/umairaziz001/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
 
     </div>
-    <a class="scroll" href="#about" aria-label="Explore my work"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg><span>Explore my work</span></a>
+    <a class="scroll" href="#projects" aria-label="Explore my work"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg><span>Explore my work</span></a>
   </div>
 </section>
-<section id="about" class="frame chapter">
-<div class="label">01 &nbsp; / &nbsp; About me</div>
-<div class="bio"><h2>From pre-medical<br>to <em>AppSec.</em></h2>
-<div><p>I studied pre-medical subjects before switching to IT at Mirpur University of Science and Technology. I started with the basics of programming and networks and graduated first in my class with the university gold medal.</p>
-<p>My first research project tracked safety equipment in video. Today I work on a related question in AI security. How can someone check the evidence behind a system’s decision?</p></div></div>
-<dl class="numbers"><div><dt>CGPA</dt><dd data-count="3.80">3.80<small> / 4.00</small></dd></div><div><dt>Cohort rank</dt><dd data-count="1">1<small> / 101</small></dd></div><div><dt>Aggregate</dt><dd data-count="86.57">86.57<small>%</small></dd></div></dl>
-<div class="record" id="experience"><div><div class="label">02 &nbsp; / &nbsp; Experience</div><h2>Work history</h2><a class="btn" href="Umair-Aziz-CV.pdf" download>Download CV ↓</a></div><div class="timeline"><details open><summary><span><small>2026 &nbsp; / &nbsp; Application Security Analyst</small>WebPulse Studio UK</span></summary><p>I tested web apps, APIs and Android apps, then worked with developers to prioritise fixes and explain what each finding meant for users.</p></details><details ><summary><span><small>2025 – 26 &nbsp; / &nbsp; Penetration Tester</small>Cubix Code</span></summary><p>I assessed web applications against the OWASP Top 10 and documented authentication and input validation issues for developers.</p></details><details ><summary><span><small>2025 &nbsp; / &nbsp; Ethical Hacking Trainee · AJK TEVTA</small>Riphah International University</span></summary><p>I followed incidents through logs and forensic evidence to understand how defenders recognise suspicious activity.</p></details><details ><summary><span><small>2024 &nbsp; / &nbsp; Cybersecurity Intern</small>Moboroid Software House</span></summary><p>I worked on network defence and vulnerability assessments and studied how cryptography protects data.</p></details><details ><summary><span><small>2023 – 24 &nbsp; / &nbsp; IT Support Specialist</small>Reckon Architecture &amp; Construction</span></summary><p>I managed user accounts, checked access rights and verified that the team could restore daily backups.</p></details></div></div>
-<div class="source"><a href="https://github.com/umair-aziz025">github.com/umair-aziz025 ↗</a><span id="stats">42 public repos · 38 followers (Dec 2026)</span></div></section>
 <section id="projects" class="scene project reverse" aria-labelledby="projects-label">
   <div class="art relic" aria-hidden="true"><img width="627" height="627" src="assets/atlas-0.webp" alt=""></div>
   <div class="frame split">
     <div class="copy">
-      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>03 &nbsp; / &nbsp; AI security</div>
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>01 &nbsp; / &nbsp; AI security</div>
       <h2 id="projects-label">RAGShield</h2>
       <p>I built RAGShield to check AI apps for prompt injection and data leaks. It scans source documents and maps risks to the OWASP Top 10 for LLM applications.</p>
       <div class="tech">React · TypeScript · Vite</div>
@@ -125,7 +117,7 @@
   <div class="art relic scan" aria-hidden="true"><img src="assets/atlas-3.webp" alt="" width="627" height="627"><i></i></div>
   <div class="frame split">
     <div class="copy">
-      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-document"/></svg>04 &nbsp; / &nbsp; Published research</div>
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-document"/></svg>02 &nbsp; / &nbsp; Published research</div>
       <h2 id="research-title">Safety compliance detection</h2>
       <p>For my final-year project, I trained a YOLOv8l model to detect personal protective equipment. I combined it with worker tracking and a Flask dashboard backed by PostgreSQL.</p>
       <dl class="metrics"><div><dt>mAP@0.5</dt><dd>0.928</dd></div><div><dt>Maximum F1</dt><dd>0.94</dd></div></dl>
@@ -133,8 +125,15 @@
     </div>
   </div>
 </section>
+<section id="about" class="frame chapter">
+<div class="label">03 &nbsp; / &nbsp; About me</div>
+<div class="bio"><h2>From pre-medical<br>to <em>AppSec.</em></h2>
+<div><p>I studied pre-medical subjects before switching to IT at Mirpur University of Science and Technology. I started with the basics of programming and networks and graduated first in my class with the university gold medal.</p>
+<p>My first research project tracked safety equipment in video. Today I work on a related question in AI security. How can someone check the evidence behind a system’s decision?</p></div></div>
+<dl class="numbers"><div><dt>CGPA</dt><dd data-count="3.80">3.80<small> / 4.00</small></dd></div><div><dt>Cohort rank</dt><dd data-count="1">1<small> / 101</small></dd></div><div><dt>Aggregate</dt><dd data-count="86.57">86.57<small>%</small></dd></div></dl>
+<div class="source"><a href="https://github.com/umair-aziz025">github.com/umair-aziz025 ↗</a><span id="stats">42 public repos · 38 followers (Dec 2026)</span></div></section>
   <div class="frame skills" id="skills">
-    <div><div class="label">05 &nbsp; / &nbsp; Toolbox</div><h2>Skills &amp; tools</h2><div id="orbit"><canvas aria-hidden="true"></canvas></div></div>
+    <div><div class="label">04 &nbsp; / &nbsp; Toolbox</div><h2>Skills &amp; tools</h2><div id="orbit"><canvas aria-hidden="true"></canvas></div></div>
     <div class="skill-list"><div id="skilldetail"></div>
       <details open><summary>Security</summary><p>Web, API, mobile and Active Directory penetration testing, malware analysis and reverse engineering.</p><div class="tech">Burp Suite · Wireshark · Ghidra · radare2</div></details>
       <details><summary>AI &amp; computer vision</summary><p>Machine learning, object detection and tracking, and optical character recognition.</p><div class="tech">Python · MediaPipe · YOLOv8l · TensorFlow.js</div></details>
@@ -144,7 +143,7 @@
 <section id="highlights" class="highlights" aria-labelledby="wins-title">
   <div class="frame record">
     <div class="record-intro">
-      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>06 &nbsp; / &nbsp; Recognition</div>
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>05 &nbsp; / &nbsp; Recognition</div>
       <h2 id="wins-title">Competition highlights</h2>
       <p>Select an event to see my team, results and notes from the competition.</p>
       <a class="btn" href="https://ctf-writeups-webb.vercel.app/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Read CTF write-ups</a>
@@ -162,7 +161,7 @@
 <article><small>OffSec · The Gauntlet</small>Arctic Howl<br><span>Season 2 winner</span></article>
 <article><small>Google</small>Cybersecurity Professional Certificate</article><article><small>IBM</small>Cybersecurity Analyst Specialization</article><article><small>RedTeam Leaders</small>Certified Threat Hunting &amp; IR I</article><article><small>CyberWarFare Labs</small>Certified Cyber Security Analyst</article><article><small>CSI Linux</small>Certified Investigator</article></div>
 <div class="railnav"><button aria-label="Previous credential">←</button><button aria-label="Next credential">→</button></div></div>
-<div class="frame logbook" id="writeups"><div class="label">07 &nbsp; / &nbsp; Field notes</div><h2>CTF write-ups</h2><p>Walk through the evidence, commands and reasoning behind solutions in cryptography, forensics, reverse engineering and web security.</p><a class="btn primary" href="https://ctf-writeups-webb.vercel.app/">Read the archive ↗</a> <button class="btn" id="shell">Open terminal &gt;_</button></div>
+<div class="frame logbook" id="writeups"><div class="label">06 &nbsp; / &nbsp; Field notes</div><h2>CTF write-ups</h2><p>Walk through the evidence, commands and reasoning behind solutions in cryptography, forensics, reverse engineering and web security.</p><a class="btn primary" href="https://ctf-writeups-webb.vercel.app/">Read the archive ↗</a> <button class="btn" id="shell">Open terminal &gt;_</button></div>
 </section>
 <section class="contact" id="contact" aria-labelledby="connect-title">
   <div class="wings" aria-hidden="true"><img src="assets/flight.webp" width="1817" height="866" alt=""></div>

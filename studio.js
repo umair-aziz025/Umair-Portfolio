@@ -127,7 +127,7 @@
   study.scrollTop=0;study.querySelector('.dismiss').focus()
  }
  all('[data-study]').forEach(b=>b.onclick=()=>show(b.dataset.study));
- const sections={home:'Home',about:'About me',experience:'Experience',projects:'Projects',research:'Research paper',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
+ const sections={home:'Home',projects:'Projects',research:'Research paper',about:'About me',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
  const jump=k=>$('#'+k).scrollIntoView({behavior:'instant'});
  const actions=[...Object.entries(sections).map(([k,v])=>[v,()=>jump(k)]),...Object.keys(stories).map(id=>[stories[id][0]+' · Case study',()=>show(id)]),['Project index',()=>$('.open-index').click()],['Download CV',()=>$('.hero a[download]').click()],['Terminal',()=>palette(true)]];
  let cursor=0,items=[];
@@ -195,7 +195,7 @@
   }
  });
  // Rotate actual 3D coordinates, then project them onto accessible HTML buttons.
- const nodes=[['Python','YOLOv8l worker tracking','research'],['React','RAGShield interface','projects'],['IPFS','Encrypted evidence storage','audit'],['Node.js','Phishing awareness lessons','phishguard'],['Flask','Safety monitoring dashboard','research'],['Ethereum','Evidence permissions','audit'],['TypeScript','LLM risk reports','projects'],['SQLite','Audit records','audit'],['YOLOv8l','PPE detection','research'],['Burp Suite','Application assessments','experience'],['Vite','RAGShield development','projects'],['PostgreSQL','Safety session logs','research']];
+ const nodes=[['Python','YOLOv8l worker tracking','research'],['React','RAGShield interface','projects'],['IPFS','Encrypted evidence storage','audit'],['Node.js','Phishing awareness lessons','phishguard'],['Flask','Safety monitoring dashboard','research'],['Ethereum','Evidence permissions','audit'],['TypeScript','LLM risk reports','projects'],['SQLite','Audit records','audit'],['YOLOv8l','PPE detection','research'],['Burp Suite','Web security write-ups','writeups'],['Vite','RAGShield development','projects'],['PostgreSQL','Safety session logs','research']];
  const orbit=$('#orbit'),canvas=orbit.querySelector('canvas'),ctx=canvas.getContext('2d');
  let angle=0,visible=false,frame,previous=0;
  const buttons=nodes.map(([name,desc,link],i)=>{

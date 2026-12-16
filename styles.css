@@ -390,23 +390,20 @@ h1{font-size:min(10.5vw,18svh,11.2rem);line-height:1.18}
 .hunter,#film,.relic,.wings,.wordmark img,#atmosphere,#orbit canvas{filter:hue-rotate(var(--owl-tone,0deg));transition:filter .62s ease-in-out}
 @media(prefers-reduced-motion:reduce){.hunter,#film{transition:none}}
 .wave i{animation:none!important}
-.cinema .hero{margin-bottom:0}
-.chapter,.skills,.credentials,.logbook,#experience,#highlights{position:relative;z-index:3;scroll-margin-top:96px}
+
+.chapter,.skills,.credentials,.logbook,#highlights{position:relative;z-index:3;scroll-margin-top:96px}
 .chapter{padding:9svh 0 5svh}
-.cinema .chapter{margin-bottom:110svh}
+
 .bio{display:grid;grid-template-columns:1fr .85fr;gap:7%;align-items:center}
 .bio p:first-child{margin:0}
-.numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:42px 0;border-block:1px solid var(--line);margin:70px 0 clamp(90px,15svh,180px)}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:42px 0;border-block:1px solid var(--line);margin:60px 0 0}
 .numbers div{display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
 .numbers div+div{border-left:1px solid var(--line)}
 .numbers dd{font:500 clamp(2rem,5vw,5rem)/1.2 var(--serif);letter-spacing:-.05em}
 .numbers small{font-size:.42em;letter-spacing:-.03em;color:var(--warm)}
 .numbers dt{font: .86rem var(--mono);color:var(--muted)}
-.timeline{border-left:1px solid color-mix(in srgb,var(--warm) 31%,transparent);padding-left:32px}
-.timeline summary{position:relative;font-size:clamp(1.15rem,1.8vw,2rem)}
-.timeline summary:before{content:'';position:absolute;left:-37px;top:32px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px color-mix(in srgb,var(--warm) 53%,transparent)}
-.timeline small,.rail small,#skilldetail small{display:block;font-size:.72rem;margin-bottom:7px;letter-spacing:.07em}
-.source{margin-top:64px;display:flex;gap:12px;justify-content:space-between;padding:20px 0;border-block:1px solid var(--line);color:var(--gold);flex-wrap:wrap}
+.rail small,#skilldetail small{display:block;font-size:.72rem;margin-bottom:7px;letter-spacing:.07em}
+.source{margin-top:0;border-top:none;display:flex;gap:12px;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line);color:var(--gold);flex-wrap:wrap}
 .source a:hover,.flow,#skilldetail a{color:var(--warm)}
 .method{margin-top:16px}
 .method summary{font-size:1.12rem}
@@ -467,11 +464,9 @@ figcaption{margin-top:14px;font-size:.72rem}
  footer{padding-right:40px}
  .bio{display:block}.bio h2{margin-bottom:24px}
  h1{font-size:min(19vw,7rem)}
- .numbers{padding:24px 0;margin:42px 0 80px}
+ .numbers{padding:24px 0;margin:42px 0 0}
  .numbers dd{font-size:7vw}
  .numbers dt{font-size:.69rem}
- .timeline{margin-top:38px;padding-left:20px}
- .timeline summary:before{left:-25px}
  #orbit{max-width:365px}
  #orbit button{padding:6px 7px;font-size:.7rem}
  .skills .skill-list{margin-top:14px}

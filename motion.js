@@ -76,7 +76,7 @@
   const contact=document.querySelector('#contact');
   const tiles=new Map();
   let opening=scrollY<5 && !location.hash && !reduced.matches;
-  let lastScene=-1;
+  let lastScene=-1, drawnReel=-1;
   let openingRequested=null, start=0, lastFrame='', contactTop=0;
   document.documentElement.classList.add('cinema');
 
@@ -109,12 +109,13 @@
       const prev=tiles.get(id+'-'+(s-1)),next=tiles.get(id+'-'+(s+1));
       if(prev?.ready){source=prev;cell=11;}
       else if(next?.ready){source=next;cell=0;}
+      else if(drawnReel===id)source=null; // Hold only this reel during a fast seek.
       else return false;
     }
-    const key=source.img.src+'#'+cell;
+    const key=source ? source.img.src+'#'+cell : lastFrame;
     if(key!==lastFrame){
       screen.drawImage(source.img,cell%4*960,Math.floor(cell/4)*540,960,540,0,0,960,540);
-      lastFrame=key;
+      lastFrame=key;drawnReel=id;
     }
     film.style.width=width+'px';
     film.style.transform='translate3d('+(x-width/2)+'px,'+(y-width*9/32)+'px,0)';
@@ -147,7 +148,7 @@
     const center=Math.min(w*(small?1.17:1.05),h*1.52);
     for(let i=0;i<4;i++){
       const b=layout[i+1];
-      const a=i===0 ? {focus:b.focus-h*1.55} : layout[i];
+      const a=layout[i];
       if(scroll<a.focus || scroll>b.focus)continue;
       const u=(scroll-a.focus)/(b.focus-a.focus);
       const t=clamp((u-.06)/.88);
@@ -155,15 +156,20 @@
         sheet(i+1,t===0?0:9);sheet(i+1,t===0?1:8);
         break;
       }
-      const left=i===0?{x:w/2,y:h*.55,h:center*.54}:poses[i],right=poses[i+1];
+      const left=poses[i],right=poses[i+1];
       const enter=range(0,.32,t),exit=i===3?0:range(.68,1,t);
       const blend=(l,c,r)=>mix(mix(l,c,enter),r,exit);
       const alpha=range(0,.10,t)*(1-range(i===3?.86:.90,1,t));
-      const width=blend(left.h*(i===0?16/9:2.2),i===3?mix(center,Math.min(w,h*1.52),range(.5,.9,t)):center,right.h*2.2);
-      if(show(i+1,i===3?t*1.09:t,blend(left.x,w/2,right.x),blend(left.y,h*.56,right.y),width,alpha)){
+      // Move through the owl's iris, then pull the shield forward before docking.
+      const push=i===0 ? 1+(small?.48:.22)*range(.06,.28,t)*(1-range(.32,.51,t))
+        +(small?.52:.32)*range(.5,.72,t)*(1-range(.72,.96,t)) : 1;
+      const width=push*blend(left.h*(i===0?16/9:2.2),i===3?mix(center,Math.min(w,h*1.52),range(.5,.9,t)):center,right.h*2.2);
+      if(show(i+1,i===3?t*1.09:t,blend(left.x,w/2,right.x),blend(left.y,h*(i===0?.50:.56),right.y),width,alpha)){
         for(const j of [i,i+1]){
           art[j].style.opacity*=1-alpha;
-          copies[j].style.opacity*=1-range(.09,.27,Math.min(t,1-t));
+          const fade=1-range(.025,.15,Math.min(t,1-t));
+          copies[j].style.opacity*=fade;
+          if(fade<.5)copies[j].style.pointerEvents="none";
         }
         return i;
       }
@@ -321,14 +327,14 @@
     for(let i=0;i<layout.length;i++){
       const item=layout[i],before=layout[i-1],after=layout[i+1];
       const delta=scroll-item.focus;
-      const duration=i===0?h:i===1 && delta<0?h*1.55:delta<0 && before ? item.focus-before.focus : (after ? after.focus-item.focus : item.base);
+      const duration=delta<0 && before ? item.focus-before.focus : (after ? after.focus-item.focus : item.base);
       const pos=delta/duration,dist=Math.abs(pos);
       const last=i===layout.length-1 && pos>0;
       const drift=sin(1.06*t+i)* (i===0?3:8);
       const shift=range(.06,.58,dist);
       const visibility=last ? 1-range(.32,.82,dist) : 1-range(.185,.515,dist);
       const dx=(w*.5-item.x)*shift*.44+(small?0:mouseX*(i===0?12:18));
-      const dy=delta*(last?.22:small?.82:.92)+drift+mouseY*7;
+      const dy=delta*(last?0:small?.82:.92)+drift+mouseY*7;
       const scale=1+shift*(i===0?.19:-.18)+.009*sin(t*.88+i);
       const rotation=i===0?0:sin(t*.69+i)*1.8+shift*Math.sign(pos)*15;
       const style=art[i].style;
@@ -337,7 +343,7 @@
         style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+scale+') rotate('+rotation+'deg)';
       }
       poses.push({x:item.x+dx,y:item.y-scroll+dy,w:item.w*scale,h:item.h*scale});
-      if(i>0 && after && pos>.105 && pos<.895){passing=i;progress=pos;}
+      if(after && pos>.105 && pos<.895){passing=i;progress=pos;}
       const c=copies[i].style;
       c.opacity=small ? 1 : 1-range(.27,.49,dist);
       c.pointerEvents=small || dist<.46 ? '' : 'none';
@@ -349,11 +355,25 @@
       c.transform=small ? 'none' : 'translate3d(0,'+Math.round(delta*.21)+'px,0)';
     }
     const active=movie(ms,scroll,poses);
-    if(scroll>layout[1].focus-h*2.1 && scroll<layout[1].focus-h*1.54){sheet(1,0);sheet(1,1)}
+    if(opening && start && ms-start>2150)sheet(1,0);
     if(scroll>contactTop-h*2.6 && scroll<contactTop-h*2.25)sheet(5,0);
     if(active!==lastScene){
       if(active>=0)window.dispatchEvent(new CustomEvent('scenechange',{detail:active}));
       lastScene=active;
+    }
+    if(active===0){
+      // Perspective projection of foreground sparks as the shield approaches.
+      const u=range(.41,.77,progress);
+      ctx.save();
+      ctx.globalCompositeOperation='lighter';
+      for(let j=0;j<65;j++){
+        const d=sparks[j],z=1.3-u*(.9+d.z*.24);
+        const r=Math.min(w,h)*(.16+d.x*.36)/z;
+        const size=(.55+d.z*1.75)/z;
+        ctx.globalAlpha=sin(Math.PI*u)*.7;
+        ctx.drawImage(glow,w/2+cos(d.phase)*r-size*5,h/2+sin(d.phase)*r-size*5,size*10,size*10);
+      }
+      ctx.restore();
     }
     if(passing>=0 && active!==passing) transfer(passing,progress,poses[passing],poses[passing+1],t);
     if(flightTop-scroll<h*1.35){
