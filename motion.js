@@ -115,6 +115,7 @@
       screen.drawImage(source.img,cell%4*960,Math.floor(cell/4)*540,960,540,0,0,960,540);
       lastFrame=key;
     }
+    film.classList.toggle("light-reel", id > 1);
     film.style.width=width+'px';
     film.style.transform='translate3d('+(x-width/2)+'px,'+(y-width*9/32)+'px,0)';
     film.style.opacity=opacity;
