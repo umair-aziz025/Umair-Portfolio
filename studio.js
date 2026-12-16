@@ -2,37 +2,49 @@
  const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(pointer:fine)');
  const home=$('.hero'), ring=$('#ring'),light=$('#light'),eyes=$('.eyes');
- // The still and opening reel share the same colour during their crossfade.
- const owl=$('.hunter'), tones=[165,245,315,360,315,245,165,110,0,110];
- let phase=0, cycle;
- function colour(angle){
-  document.body.style.setProperty('--owl-tone',angle+'deg');
-  owl.setAttribute('aria-pressed',String(angle%360!==0));
+ // Hover previews the palette. Click to keep it across sections and dialogs.
+ const owl=$('.hunter'),root=document.documentElement;
+ const themes=[
+  ['Amber',0,'#ff9138','#e8b887'],
+  ['Ice blue',165,'#62ccff','#a6e3ff'],
+  ['Violet',245,'#bd96ff','#d7bcff'],
+  ['Rose',315,'#ff789b','#ffb2c8'],
+  ['Mint',110,'#58e6b0','#a0f1d1']
+ ];
+ const sequence=[1,2,3,0,3,2,1,4,0,4];
+ let rotation=0, current=0, pinned=false, cycle;
+ function colour(index,keep=false){
+  clearInterval(cycle);
+  current=index;pinned=keep && index!==0;
+  const [name,angle,accent,highlight]=themes[index];
+  rotation+=((angle-rotation%360+540)%360)-180;
+  root.style.setProperty('--owl-tone',rotation+'deg');
+  root.style.setProperty('--warm',accent);
+  root.style.setProperty('--gold',highlight);
+  owl.setAttribute('aria-pressed',String(pinned));
+  owl.setAttribute('aria-label',name+' theme. '+(pinned?'Change or reset theme':'Select theme'));
+  home.classList.toggle('night',pinned && index===1);
  }
- function amber(){
-  clearInterval(cycle);cycle=null;phase=0;
-  home.classList.remove('night');
-  document.body.style.removeProperty('--owl-tone');
-  owl.setAttribute('aria-pressed','false');
- }
- function advance(){colour(tones[phase++ % tones.length])}
  owl.addEventListener('pointerenter',e=>{
-  if(e.pointerType!=='mouse')return;
-  amber();advance();
-  if(!reduced.matches)cycle=setInterval(advance,1650);
+  if(e.pointerType!=='mouse'||pinned)return;
+  let step=0;
+  function preview(){
+   colour(sequence[step++ % sequence.length]);
+   if(!reduced.matches)cycle=setTimeout(preview,1650);
+  }
+  preview();
  });
- owl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')amber()});
- owl.addEventListener('click',()=>{
-  if(cycle){advance();return}
-  home.classList.remove('night');
-  advance();
+ function leave(){if(!pinned)colour(0)}
+ owl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')leave()});
+ window.addEventListener('blur',leave);
+ owl.addEventListener('click',e=>{
+  if(e.pointerType==='mouse' && !reduced.matches){
+   colour(pinned?0:current,true);
+  }else colour((current+1)%themes.length,true);
+  const status=$('#owlStatus');
+  status.textContent=themes[current][0]+' theme'+(pinned && e.pointerType==='mouse'?' · Click owl to reset':'');
+  clearTimeout(statusTimer);statusTimer=setTimeout(()=>status.textContent='',2000);
  });
- document.addEventListener('pointerdown',e=>{if(phase&&!home.classList.contains('night')&&!owl.contains(e.target))amber()},{passive:true});
- owl.addEventListener('blur',amber);
- window.addEventListener('blur',amber);
- window.addEventListener('scroll',()=>{
-  if(scrollY>home.offsetHeight*.55 && phase)amber();
- },{passive:true});
  // Fast start, even if media is still arriving.
  if(location.hash || scrollY || reduced.matches) $('#curtain').remove();
  function progress(){
@@ -163,8 +175,7 @@
   if(k==='owl'){
    cmd.close();jump('home');
    const enabled=!home.classList.contains('night');
-   amber();
-   if(enabled){home.classList.add('night');advance()}
+   colour(enabled?1:0,true);
    const status=$('#owlStatus');
    status.textContent=enabled?'Night vision enabled · Run owl again to reset':'Amber vision restored';
    clearTimeout(statusTimer);statusTimer=setTimeout(()=>status.textContent='',3800);return
