@@ -1,0 +1,182 @@
+(() => {
+ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(pointer:fine)');
+ const home=$('.hero'), ring=$('#ring'),light=$('#light'),eyes=$('.eyes');
+ // Fast start, even if media is still arriving.
+ if(location.hash || scrollY || reduced.matches) $('#curtain').remove();
+ function progress(){
+  $('#progress').style.transform='scaleX('+scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';
+ }
+ window.addEventListener('scroll',progress,{passive:true});progress();
+ window.addEventListener('pointermove',e=>{
+  if(!fine.matches||reduced.matches||e.pointerType!=='mouse')return;
+  const x=e.clientX,y=e.clientY;
+  ring.style.transform='translate('+x+'px,'+y+'px)';ring.style.opacity=1;
+  ring.classList.toggle('over',!!e.target.closest('a, button, summary'));
+  light.style.transform='translate('+x+'px,'+y+'px)';
+  if(scrollY<home.offsetHeight)eyes.style.transform='translate('+((x/innerWidth-.72)*11)+'px,'+((y/innerHeight-.45)*9)+'px)';
+ },{passive:true});
+ document.documentElement.onpointerleave=()=>ring.style.opacity=0;
+ all('.primary,.contact-button').forEach(a=>{
+  a.onpointermove=e=>{
+   if(!fine.matches||reduced.matches)return;
+   let r=a.getBoundingClientRect();
+   a.style.translate=(e.clientX-r.x-r.width/2)*.1+'px '+(e.clientY-r.y-r.height/2)*.18+'px'
+  };
+  a.onpointerleave=()=>a.style.translate='';
+ });
+ // Momentum for conventional mouse wheels only. Preserve native touch, zoom and nested scrolling.
+ let target=0,raf=0;
+ function stop(){cancelAnimationFrame(raf);raf=0}
+ function glide(){
+  let d=target-scrollY;
+  window.scrollTo({top:Math.abs(d)<2?target:scrollY+d*.21,behavior:'instant'});
+  raf=Math.abs(d)<2?0:requestAnimationFrame(glide)
+ }
+ window.addEventListener('wheel',e=>{
+  if(reduced.matches||!fine.matches||e.ctrlKey||e.shiftKey||e.deltaX||e.deltaMode||Math.abs(e.deltaY)<70||e.target.closest('dialog,.rail,#navigation')||$('dialog[open],.menu-open')||!e.cancelable){stop();return}
+  e.preventDefault();
+  target=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,(raf?target:scrollY)+e.deltaY));
+  if(!raf)raf=requestAnimationFrame(glide)
+ },{passive:false});
+ ['keydown','pointerdown','touchstart'].forEach(k=>window.addEventListener(k,stop,{passive:true}));
+ const seen=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+  if(!isIntersecting)return;
+  seen.unobserve(target);
+  if(target.id==='stats'){loadStats();return}
+  if(reduced.matches)return;
+  if(target.dataset.count==='1')return;
+  const n=target.dataset.count,decimals=n.includes('.')?2:0,start=performance.now();
+  function tick(now){
+   let t=Math.min(1,Math.max(0,(now-start)/1250));
+   target.firstChild.nodeValue=(+n*(1-(1-t)**3)).toFixed(decimals);
+   if(t<1)requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+ }));
+ all('[data-count],#stats').forEach(a=>seen.observe(a));
+ async function loadStats(){
+  try{
+   const res=await fetch('https://api.github.com/users/umair-aziz025',{credentials:'omit'});
+   if(!res.ok)return;
+   const u=await res.json();
+   if(Number.isInteger(u.public_repos))$('#stats').textContent=u.public_repos+' public repos  /  '+u.followers+' followers';
+  }catch{/* The profile link remains available offline. */}
+ }
+ all('.railnav button').forEach((b,i)=>b.onclick=()=>$('.rail').scrollBy({left:(i?1:-1)*($('.rail article').offsetWidth+16),behavior:reduced.matches?'instant':'smooth'}));
+ const stories={
+  projects:['RAGShield','rag','RAGShield dashboard','A language model can mistake instructions in a retrieved document for instructions from the user. How can a developer spot that before release?','I separated the system prompt, retrieved context and model response so a reviewer can see where a suspicious instruction first appeared.','Documents & prompts','Local scanner','Risk report','The same warning can have different consequences depending on the tools an AI application can use. The console keeps evidence next to the risk category for human review.','The library includes 22 test prompts, OWASP LLM mappings and Markdown reports. The local scanner flags patterns that warrant review.'],
+  audit:['Pentest Audit Trail','audit','V2 repository documentation and workflow','A reviewer needs to know whether a file changed between a security assessment and the final report.','I separated the encrypted evidence from the permissions and signed records that describe it.','Encrypted files','IPFS + signed manifest','Export verification','Access can change during an engagement. The prototype uses wallet authentication and per-engagement permissions on Ethereum, with SQLite for persistent records.','Reviewers can verify closed exports independently using the manifest. This is a research prototype.'],
+  phishguard:['PhishGuard Learn','phish','PhishGuard training homepage','A convincing email can look familiar even when its sender or destination is wrong. A list of warnings gives people little opportunity to practise.','I built short exercises where learners examine suspicious messages and get an explanation of each warning sign.','Example message','Learner decision','Feedback','A right or wrong answer alone offers little help with the next message. The lessons connect clues in the example to practical steps for protecting an account.','Learners can practise inspecting messages in the browser and revisit lessons in the public demo.']
+ };
+ const study=$('#study'),cmd=$('#command'),input=$('#command input'),out=$('#output'),matches=$('#matches');
+ all('.dismiss').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+ function show(id){
+  const [title,img,alt,problem,design,a,b,c,challenge,result]=stories[id];
+  const section=$('#'+id),url=all('#index .row').find(r=>r.querySelector('strong').textContent===title).href;
+  $('#story').innerHTML=`<div class="label">Project study / 0${Object.keys(stories).indexOf(id)+1}</div><h2 id="studyTitle">${title}</h2><div class="tech">${section.querySelector('.tech').textContent}</div>
+   <p>${problem}</p><figure><img src="assets/${img}.png" alt="${alt}"><figcaption>${alt}</figcaption></figure>
+   <h3>How it works</h3><p>${design}</p><div class="flow"><span>${a}</span>→<span>${b}</span>→<span>${c}</span></div>
+   <h3>Engineering challenge</h3><p>${challenge}</p><h3>Result</h3><p>${result}</p>
+   <div class="actions"><a class="btn primary" href="${url}" target="_blank" rel="noopener">GitHub ↗</a>${id==='phishguard'?'<a class="btn" href="https://phishguard-learn.vercel.app/" target="_blank" rel="noopener">Live demo ↗</a>':''}<button class="btn" id="nextStudy">Next study →</button></div>`;
+  $('#nextStudy').onclick=()=>show(Object.keys(stories)[(Object.keys(stories).indexOf(id)+1)%3]);
+  if(!study.open)study.showModal();
+  study.scrollTop=0;study.querySelector('.dismiss').focus()
+ }
+ all('[data-study]').forEach(b=>b.onclick=()=>show(b.dataset.study));
+ const sections={home:'Home',about:'About me',experience:'Experience',projects:'Projects',research:'Research paper',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
+ const jump=k=>$('#'+k).scrollIntoView({behavior:'instant'});
+ const actions=[...Object.entries(sections).map(([k,v])=>[v,()=>jump(k)]),...Object.keys(stories).map(id=>[stories[id][0]+' · Case study',()=>show(id)]),['Project index',()=>$('.open-index').click()],['Download CV',()=>$('.hero a[download]').click()],['Terminal',()=>palette(true)]];
+ let cursor=0,items=[];
+ function choose(i){if(!items[i])return;cmd.close();items[i][1]()}
+ function search(){
+  cursor=0;matches.replaceChildren();
+  items=actions.filter(a=>a[0].toLowerCase().includes(input.value.trim().toLowerCase()));
+  items.forEach(([name],i)=>{
+   const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);matches.append(b)
+  });
+  if(!items.length)matches.textContent='No matches';
+  highlight()
+ }
+ function highlight(){[...matches.children].forEach((b,i)=>{b.classList.toggle('active',i===cursor);if(i===cursor)b.scrollIntoView({block:'nearest'})})}
+ function palette(shell=false){
+  if($('.menu-open'))$('.menu').click();
+  $('#mode').textContent=shell?'umair@mirpur  ~  $':'Quick navigation';
+  out.hidden=!shell;matches.hidden=shell;
+  input.placeholder=shell?'Type help and press Enter':'Search sections and projects…';input.value='';
+  out.textContent='Portfolio terminal · local commands only\nTry help, whoami or owl.';
+  if(!cmd.open)cmd.showModal();input.focus();
+  if(!shell)search()
+ }
+ $('#quick').onclick=()=>palette();$('#shell').onclick=()=>palette(true);
+ input.oninput=()=>{if(out.hidden)search()};
+ input.onkeydown=e=>{
+  if(out.hidden&&items.length&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();cursor=(cursor+(e.key==='ArrowUp'?-1:1)+items.length)%items.length;highlight()}
+ };
+ $('#command form').onsubmit=e=>{
+  e.preventDefault();if(out.hidden)return choose(cursor);
+  const k=input.value.trim().toLowerCase();input.value='';
+  if(k==='exit')return cmd.close();
+  if(k==='clear'){out.textContent='';return}
+  if(Object.hasOwn(sections,k)){cmd.close();jump(k);return}
+  if(k==='owl'){cmd.close();jump('home');home.classList.toggle('night');return}
+  const replies={help:'whoami · ls · clear · exit · owl · flag\n'+Object.keys(sections).join(' · '),whoami:'Umair Aziz / Application Security & AI / Mirpur',ls:Object.keys(sections).join('  '),flag:'CTF{watch_the_amber_eyes}'};
+  out.textContent+= '\n$ '+k+'\n'+(Object.hasOwn(replies,k)?replies[k]:'Unknown command. Try help.');out.scrollTop=out.scrollHeight
+ };
+ document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+   e.preventDefault();if(cmd.open)return cmd.close();$('dialog[open]')?.close();palette()
+  }else if(e.key==='\u0060'&&!$('dialog[open]'))palette(true)
+ });
+ // Rotate actual 3D coordinates, then project them onto accessible HTML buttons.
+ const nodes=[['Python','YOLOv8l worker tracking','research'],['React','RAGShield interface','projects'],['IPFS','Encrypted evidence storage','audit'],['Node.js','Phishing awareness lessons','phishguard'],['Flask','Safety monitoring dashboard','research'],['Ethereum','Evidence permissions','audit'],['TypeScript','LLM risk reports','projects'],['SQLite','Audit records','audit'],['YOLOv8l','PPE detection','research'],['Burp Suite','Application assessments','experience'],['Vite','RAGShield development','projects'],['PostgreSQL','Safety session logs','research']];
+ const orbit=$('#orbit'),canvas=orbit.querySelector('canvas'),ctx=canvas.getContext('2d');
+ let angle=0,visible=false,frame,previous=0;
+ const buttons=nodes.map(([name,desc,link],i)=>{
+  const b=document.createElement('button');b.textContent=name;
+  function display(){
+   for(const a of orbit.querySelectorAll('button'))a.setAttribute('aria-pressed',String(a===b));
+   $('#skilldetail').innerHTML=`<small>Selected tool</small><h3>${name}</h3><a href="#${link}">${desc} ↗</a>`
+  }
+  b.onpointerenter=b.onfocus=b.onclick=display;orbit.append(b);if(!i)display();return b
+ });
+ function draw(now=0){
+  const w=orbit.clientWidth,h=orbit.clientHeight;if(!w||!h)return;
+  if(canvas.width!==2*w||canvas.height!==2*h){canvas.width=2*w;canvas.height=2*h;ctx.scale(2,2)}
+  ctx.clearRect(0,0,w,h);
+  if(!orbit.matches(':hover,:focus-within')&&!reduced.matches)angle+=Math.min(50,now-previous)*.00024;
+  previous=now;
+  const sizes=buttons.map(b=>[b.offsetWidth,b.offsetHeight]);
+  const pts=buttons.map((b,i)=>{
+   const y=(i-5.5)/6,r=Math.sqrt(1-y*y),a=i*2.4+angle,z=r*Math.cos(a),p=1/(1-.21*z);
+   const x=w*(.5+.365*r*Math.sin(a)*p),v=h*(.5+y*.448*p);
+   return [x,v,z]
+  });
+  // Separate labels in screen space when near and far points cross.
+  for(let pass=0;pass<6;pass++){
+   pts.forEach((a,i)=>{
+    for(let j=0;j<i;j++){
+     const b=pts[j],dx=a[0]-b[0],dy=a[1]-b[1];
+     const gap=(sizes[i][0]+sizes[j][0])*.5+4;
+     if(Math.abs(dx)<gap&&Math.abs(dy)<sizes[i][1]+4){
+      const push=(sizes[i][1]+4-Math.abs(dy))*.5;
+      a[1]+=Math.sign(dy||1)*push;b[1]-=Math.sign(dy||1)*push;
+     }
+    }
+    a[0]=Math.max(sizes[i][0]/2,Math.min(w-sizes[i][0]/2,a[0]));
+    a[1]=Math.max(16,Math.min(h-16,a[1]));
+   })
+  }
+  buttons.forEach((b,i)=>{
+   const [x,y,z]=pts[i];
+   b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${.9+.13*z})`;
+   b.style.zIndex=Math.round(10+z*9);b.style.opacity=.8+z*.2;
+  });
+  ctx.strokeStyle='#ffb16e47';ctx.lineWidth=.85;
+  pts.forEach(([x,y],i)=>{for(let j of [i+2,i+3,i+5])if(pts[j]){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...pts[j]);ctx.stroke()}});
+ }
+ function spin(t){if(!visible)return;if(t-previous>=33)draw(t);if(!reduced.matches)frame=requestAnimationFrame(spin)}
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible){draw();frame=requestAnimationFrame(spin)}}).observe(orbit);
+ new ResizeObserver(()=>draw(previous)).observe(orbit);
+ reduced.addEventListener('change',()=>{cancelAnimationFrame(frame);if(visible)frame=requestAnimationFrame(spin)})
+})();

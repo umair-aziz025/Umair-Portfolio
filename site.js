@@ -67,7 +67,7 @@
     modal.showModal();
     filter('all');
   }));
-  one('.close').addEventListener('click',()=>modal.close());
+  modal.querySelector('.close').addEventListener('click',()=>modal.close());
   modal.addEventListener('click',e=>{
     if(e.target !== modal) return;
     const r = modal.getBoundingClientRect();
@@ -81,7 +81,29 @@
     ctx = new Audio();
     master = ctx.createGain();
     master.gain.value = 0;
-    master.connect(ctx.destination);
+    const analyser=ctx.createAnalyser();
+    analyser.fftSize=1024;
+    master.connect(analyser).connect(ctx.destination);
+    const bands=new Uint8Array(analyser.frequencyBinCount),bars=all('.wave i');
+    const calm=matchMedia('(prefers-reduced-motion: reduce)');
+    function sample(){
+      if(ctx.state!=='running'||!playing||calm.matches)return;
+      analyser.getByteFrequencyData(bands);
+      bars.forEach((bar,i)=>bar.style.height=(4+bands[[1,2,3,4,5,7,10][i]]*.085)+'px');
+      requestAnimationFrame(sample)
+    }
+    ctx.onstatechange=()=>{if(ctx.state==='running')sample()};
+    let lastTone=0;
+    window.addEventListener('scenechange',({detail})=>{
+      if(!playing||ctx.currentTime-lastTone<.42)return;
+      const note=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+      lastTone=now;
+      note.frequency.value=[220,293.66,329.63,440][detail];
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(.085,now+.055);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+1.3);
+      note.connect(gain).connect(master);note.start();note.stop(now+1.31);
+    });
     [73.42,110,146.83,220.14,293.66,440].forEach((freq,i)=>{
       const osc = ctx.createOscillator(), vol = ctx.createGain();
       const lfo = ctx.createOscillator(), modulation = ctx.createGain();
@@ -111,7 +133,8 @@
     playing = !playing;
     sound.setAttribute('aria-pressed',String(playing));
     one('#sound-label').textContent = playing ? 'Sound on' : 'Sound off';
-    volume(playing);
+    volume(playing);if(!playing)all(".wave i").forEach(bar=>bar.style.height="");
   });
   document.addEventListener('visibilitychange',()=>{ if(playing) volume(!document.hidden); });
 })();
+
