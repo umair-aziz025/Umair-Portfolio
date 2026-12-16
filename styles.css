@@ -25,7 +25,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .skip{position:fixed;left:10px;top:10px;background:var(--warm);color:white;padding:10px;z-index:15;transform:translateY(-150%)}
 .skip:focus{transform:none}
 .skies,#atmosphere{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.skies{background:var(--ink)}
+.skies{background:radial-gradient(ellipse 60% 72% at 77% 50%,#060606 24%,transparent 95%),linear-gradient(117deg,#1b1c20,#101012 62%,#0b0b0c)}
 .skies:after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 157 157' xmlns='http://www.w3.org/2000/svg' width='157' height='157'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.21' d='M0 0h157v157H0z'/%3E%3C/svg%3E");opacity:.16}
 #atmosphere{z-index:2}
 main{position:relative;overflow:clip}
@@ -69,9 +69,6 @@ p{font-size:clamp(1rem,1.265vw,1.3125rem);line-height:1.65;letter-spacing:-.012e
 .art img,.wings img{width:100%;height:auto;display:block}
 .reverse .art{left:26%}
 .hunter{top:50%;left:74%;width:min(51vw,85svh,910px);aspect-ratio:1402/1122;}
-.hunter img{clip-path:none;filter:none}
-.hunter:before,.hunter:after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:74%;aspect-ratio:1;border-radius:50%;border:0}
-.hunter:after{display:none}
 h1 em{color:var(--warm);font-style:normal}
 .label:before{content:"";height:1px;width:36px;background:currentColor}
 .label .icon,.btn .icon,.contact-button .icon{display:none}
@@ -80,8 +77,6 @@ h1 em{color:var(--warm);font-style:normal}
 #atmosphere{opacity:.4}
 .eyes{position:absolute;inset:0;background:radial-gradient(ellipse 8% 9% at 53% 42%,#ff770035,transparent),radial-gradient(ellipse 6% 7% at 29% 43%,#ff780030,transparent);animation:pulse 4s ease-in-out infinite alternate;mix-blend-mode:screen}
 @keyframes pulse{0%,100%{opacity:.24}55%{opacity:1}}
-#film.light-reel{clip-path:none;mask-image:none}
-.relic,#film.light-reel{filter:none;mix-blend-mode:screen}
 .relic img{mask-image:linear-gradient(to bottom,transparent,#000 2%,#000 95%,transparent),linear-gradient(to right,transparent,#000 2%,#000 98%,transparent);mask-composite:intersect}
 .hero-foot:focus-within,.chapters:focus-within,.copy:focus-within{opacity:1!important}
 .hero-foot,.chapters{position:absolute;bottom:clamp(30px,5.2svh,68px);left:50%;transform:translateX(-50%);display:flex;align-items:center;z-index:4;min-height:46px}
@@ -318,5 +313,40 @@ h1{font-family:var(--signature);font-weight:400;letter-spacing:0;line-height:1.2
 h1 em{color:inherit}
 .wordmark,.bar .wordmark{font-family:var(--signature);font-size:2.2rem;letter-spacing:0}
 footer .wordmark{font-size:1.8rem}
-.hunter img,#film{mix-blend-mode:screen}
+/* Blend the transformed layer itself, including its dark edges. */
+.art,#film{mix-blend-mode:screen}
+.hunter,#film,.wings{
+ mask-image:linear-gradient(transparent,#000 8%,#000 87%,transparent),
+            linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+ mask-composite:intersect
+}
+.hunter{
+ mask-image:linear-gradient(transparent,#000 10%,#000 70%,transparent),
+            linear-gradient(90deg,transparent,#000 19%,#000 84%,transparent)
+}
+#atmosphere{opacity:.82}
+@media(min-width:761px) and (min-aspect-ratio:5/4), (min-width:951px){
+ .hunter{width:min(60vw,105svh,1060px);top:52%}
+ .hero{min-height:var(--initial);padding:var(--head) 0 max(84px,12svh)}
+ .hero-foot{bottom:clamp(12px,3.6svh,44px)}
+ #sound:not(.compact){bottom:clamp(12px,3.6svh,44px)}
+ h1{font-size:min(9vw,16svh,10rem)}
+}
+@media(min-width:761px) and (max-height:710px){
+ :root{--head:66px}
+ .hero .label{margin-bottom:6px;font-size:.875rem}
+ .hero .roles{margin-top:6px;font-size:min(1.6vw,1.25rem)}
+ .hero p{margin-top:12px;font-size:1rem;line-height:1.48;max-width:48ch}
+ .hero .actions{margin-top:20px}
+ .hero .btn{min-height:46px}
+ .hero-foot,#sound:not(.compact){bottom:10px}
+ .hero{padding-bottom:70px}
+}
+@media(max-width:760px),(max-width:950px) and (max-aspect-ratio:4/5){
+ .hunter{margin-bottom:0}
+ .hero .label{margin-bottom:4px}
+ .hero .roles{margin-top:8px}
+ .hero{--h-art:min(31svh,75vw,420px)}
+ .bar .wordmark{font-size:1.65rem}
+}
 @media(max-width:760px){h1{font-size:clamp(3.5rem,17vw,7rem)}.bar .wordmark{font-size:1.8rem}}
