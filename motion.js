@@ -76,7 +76,7 @@
   const contact=document.querySelector('#contact');
   const tiles=new Map();
   let opening=scrollY<5 && !location.hash && !reduced.matches;
-  let start=0, lastFrame='', contactTop=0;
+  let openingRequested=null, start=0, lastFrame='', contactTop=0;
   document.documentElement.classList.add('cinema');
 
   // Each second occupies one WebP sheet. Keep just the nearby seconds decoded.
@@ -115,7 +115,6 @@
       screen.drawImage(source.img,cell%4*960,Math.floor(cell/4)*540,960,540,0,0,960,540);
       lastFrame=key;
     }
-    film.classList.toggle("light-reel", id > 1);
     film.style.width=width+'px';
     film.style.transform='translate3d('+(x-width/2)+'px,'+(y-width*9/32)+'px,0)';
     film.style.opacity=opacity;
@@ -126,16 +125,25 @@
     film.style.opacity=0;
     if(scroll>12)opening=false;
     if(opening){
-      if(!start && (sheet(0,0).ready || sheet(0,0).failed))start=ms;
+      openingRequested ??= ms;
+      const first=sheet(0,0);
+      if(!start && !first.ready){
+        // Keep the still visible while the intro loads, including on a slow first visit.
+        sheet(0,1);
+        if(first.failed || ms-openingRequested>7000)opening=false;
+        return -1;
+      }
+      if(!start)start=ms;
       const t=start?(ms-start)/2600:0,p=poses[0];
-      if(t>=1 || ms>7000)opening=false;
+      if(t>=1)opening=false;
       else {
         const fade=range(.78,1,t);
-        if(show(0,t,p.x,p.y,p.h*16/9,1-fade) || !start)art[0].style.opacity=fade;
+        const alpha=range(0,.07,t)*(1-fade);
+        if(show(0,t,p.x,p.y,p.h*16/9,alpha))art[0].style.opacity=1-alpha;
         return -1;
       }
     }
-    const center=Math.min(w*(small?1.62:1.05),h*1.84);
+    const center=Math.min(w*(small?1.17:1.05),h*1.52);
     for(let i=0;i<4;i++){
       const a=layout[i],b=layout[i+1];
       if(scroll<a.focus || scroll>b.focus)continue;
@@ -149,8 +157,8 @@
       const enter=range(0,.32,t),exit=i===3?0:range(.68,1,t);
       const blend=(l,c,r)=>mix(mix(l,c,enter),r,exit);
       const alpha=range(0,.10,t)*(1-range(i===3?.86:.90,1,t));
-      const width=blend(left.h*(i===0?16/9:2.2),i===3?mix(center,Math.min(w,h*1.65),range(.5,.9,t)):center,right.h*2.2);
-      if(show(i+1,i===3?t*1.09:t,blend(left.x,w/2,right.x),blend(left.y,h*.52,right.y),width,alpha)){
+      const width=blend(left.h*(i===0?16/9:2.2),i===3?mix(center,Math.min(w,h*1.52),range(.5,.9,t)):center,right.h*2.2);
+      if(show(i+1,i===3?t*1.09:t,blend(left.x,w/2,right.x),blend(left.y,h*.56,right.y),width,alpha)){
         for(const j of [i,i+1]){
           art[j].style.opacity*=1-alpha;
           copies[j].style.opacity*=1-range(.09,.27,Math.min(t,1-t));
