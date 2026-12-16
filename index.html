@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Umair Aziz — Application Security & AI</title>
+<meta name="description" content="Umair Aziz’s cybersecurity portfolio. Explore application security projects, AI research and CTF write-ups from Mirpur, AJK, Pakistan.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" as="image" href="assets/hunter.webp" fetchpriority="high">
+<link rel="preload" as="font" href="assets/display.woff" type="font/woff" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="motion.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.11.79-.25.79-.56l-.02-2.15c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.37.96.11-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.26.45-2.3 1.2-3.1-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11.2 11.2 0 0 1 5.8 0c2.21-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.08.75.8 1.2 1.84 1.2 3.1 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.06.79 2.15l-.02 3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+<symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.7 1.3H3.3a2 2 0 0 0-2 2v17.4a2 2 0 0 0 2 2h17.4a2 2 0 0 0 2-2V3.3a2 2 0 0 0-2-2ZM7.8 19.4H4.5V9.1h3.3Zm-1.65-11.8a1.9 1.9 0 1 1 .01-3.8 1.9 1.9 0 0 1-.01 3.8ZM19.6 19.4h-3.2v-5c0-1.18-.02-2.7-1.64-2.7-1.65 0-1.9 1.28-1.9 2.62v5.08H9.65V9.1h3.07v1.41h.04a3.38 3.38 0 0 1 3.04-1.68c3.25 0 3.8 2.14 3.8 4.92Z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m6.5 6-5 6 5 6m11-12 5 6-5 6M14 3l-4 18"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4.6v14Q7 17 12 20q5-3 10-1.4v-14Q17 3 12 6Zm0 0v14"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21.5 11.7a9.5 9.5 0 0 1-13.9 8.4L2 21.5l1.4-5.3A9.5 9.5 0 1 1 21.5 11.7Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.25"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8V3Zm0 2H2q0 7 5 7m11-7h4q0 7-5 7M12 15v4m-5 2h10m-8 0 3-3 3 3"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7m10-1h8" stroke-width="2.3"/></symbol>
+<symbol id="i-document" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8M8 16h6"/></symbol>
+<symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="1" width="14" height="22" rx="7"/><path d="M12 6v4" class="wheel"/></symbol></svg>
+<a class="skip" href="#projects">Skip to projects</a>
+<header id="header">
+  <div class="bar frame"><a class="wordmark" href="#home" aria-label="Umair Aziz, home"><img src="assets/mark.svg" width="44" height="38" alt=""><span>UMAIR<span class="warm">.</span></span></a>
+  <nav aria-label="Primary" id="navigation">
+    <a href="#home" aria-current="location">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#research">Research</a>
+    <a href="#highlights">Highlights</a>
+    <a href="#contact" class="mobile-contact">Contact</a>
+  </nav>
+  <a class="contact-button" href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Get in touch</a>
+  <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+  </div>
+</header>
+<div class="skies" aria-hidden="true"></div>
+<canvas id="atmosphere" aria-hidden="true"></canvas>
+<main>
+<section id="home" class="scene hero" aria-labelledby="name">
+  <div class="art hunter" aria-hidden="true"><img src="assets/hunter.webp" alt="" width="1402" height="1122" fetchpriority="high"><span class="eyes"></span></div>
+  <div class="frame split">
+    <div class="copy">
+      <div class="label intro"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>Hello, world. I am</div>
+      <h1 id="name">Umair Aziz<span class="warm">.</span></h1>
+      <div class="roles">Application Security <b>/</b> AI <b>/</b> Full-Stack</div>
+      <p>I test web and mobile apps, APIs and Active Directory environments. I also build AI tools.</p>
+      <div class="actions">
+        <a class="btn primary" href="#projects"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>View projects</a>
+        <a class="btn" href="https://ctf-writeups-webb.vercel.app/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>CTF write-ups</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-foot frame">
+    <div class="socials">
+      <a aria-label="GitHub" href="https://github.com/umair-aziz025" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <a aria-label="LinkedIn" href="https://www.linkedin.com/in/umairaziz001/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+      <span class="location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Mirpur, AJK, Pakistan</span>
+    </div>
+    <a class="scroll" href="#projects" aria-label="Scroll to explore"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg><span>Scroll to explore</span></a>
+  </div>
+</section>
+<section id="projects" class="scene project reverse" aria-labelledby="projects-label">
+  <div class="art relic" aria-hidden="true"><img width="627" height="627" src="assets/atlas-0.webp" alt=""></div>
+  <div class="frame split">
+    <div class="copy">
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>AI security</div>
+      <h2 id="projects-label">RAGShield<span class="warm">.</span></h2>
+      <p>I built RAGShield to check AI apps for prompt injection and data leaks. It scans source documents and maps risks to the OWASP Top 10 for LLM applications.</p>
+      <div class="tech">React · TypeScript · Vite</div>
+      <div class="actions"><a href="https://github.com/umair-aziz025/RAGShield" class="btn primary" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+      <button class="btn open-index" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Project index</button></div>
+    </div>
+  </div>
+  <nav class="chapters" aria-label="Featured security projects"><a href="#projects" aria-current="location">RAGShield</a><a href="#audit" >Audit Trail</a><a href="#phishguard" >PhishGuard</a></nav>
+</section>
+<section id="audit" class="scene project " aria-labelledby="audit-label">
+  <div class="art relic" aria-hidden="true"><img width="627" height="627" src="assets/atlas-1.webp" alt=""></div>
+  <div class="frame split">
+    <div class="copy">
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Evidence integrity</div>
+      <h2 id="audit-label">Pentest Audit Trail<span class="warm">.</span></h2>
+      <p>How can a reviewer verify evidence from a penetration test? My prototype encrypts files, records access permissions and lets reviewers check that an export is intact.</p>
+      <div class="tech">Ethereum · IPFS · SQLite</div>
+      <div class="actions"><a href="https://github.com/umair-aziz025/pentest-audit-trail" class="btn primary" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+      <button class="btn open-index" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Project index</button></div>
+    </div>
+  </div>
+  <nav class="chapters" aria-label="Featured security projects"><a href="#projects" >RAGShield</a><a href="#audit" aria-current="location">Audit Trail</a><a href="#phishguard" >PhishGuard</a></nav>
+</section>
+<section id="phishguard" class="scene project reverse" aria-labelledby="phishguard-label">
+  <div class="art relic" aria-hidden="true"><img width="627" height="627" src="assets/atlas-2.webp" alt=""></div>
+  <div class="frame split">
+    <div class="copy">
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Security awareness</div>
+      <h2 id="phishguard-label">PhishGuard Learn<span class="warm">.</span></h2>
+      <p>I built interactive lessons that let people practice spotting suspicious emails. Each module explains warning signs and ways to protect an account.</p>
+      <div class="tech">React · TypeScript · Node.js</div>
+      <div class="actions"><a href="https://github.com/umair-aziz025/phishguard-learn" class="btn primary" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+      <button class="btn open-index" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Project index</button></div>
+    </div>
+  </div>
+  <nav class="chapters" aria-label="Featured security projects"><a href="#projects" >RAGShield</a><a href="#audit" >Audit Trail</a><a href="#phishguard" aria-current="location">PhishGuard</a></nav>
+</section>
+<section class="scene research reverse" id="research" aria-labelledby="research-title">
+  <div class="art relic scan" aria-hidden="true"><img src="assets/atlas-3.webp" alt="" width="627" height="627"><i></i></div>
+  <div class="frame split">
+    <div class="copy">
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-document"/></svg>Published research</div>
+      <h2 id="research-title">Safety compliance detection<span class="warm">.</span></h2>
+      <p>For my final-year project, I trained a YOLOv8l model to detect personal protective equipment. I combined it with worker tracking and a Flask dashboard backed by PostgreSQL.</p>
+      <dl class="metrics"><div><dt>mAP@0.5</dt><dd>0.928</dd></div><div><dt>Maximum F1</dt><dd>0.94</dd></div></dl>
+      <a href="https://academia.edu.pk/index.php/Journals/article/view/2462" title="An Auditable Real-Time Safety Compliance Detection System using YOLOv8l and Web Integration" target="_blank" rel="noopener noreferrer" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Read the paper</a>
+    </div>
+  </div>
+</section>
+<section id="highlights" class="highlights" aria-labelledby="wins-title">
+  <div class="frame record">
+    <div class="record-intro">
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>Highlights</div>
+      <h2 id="wins-title">Competition wins<span class="warm">.</span></h2>
+      <p>My CTF write-ups cover cryptography, forensics, reverse engineering and web security across four competitions.</p>
+      <a class="btn" href="https://ctf-writeups-webb.vercel.app/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Read CTF write-ups</a>
+    </div>
+    <div class="honors"><a href="https://www.linkedin.com/posts/umairaziz001_technology-ai-entrepreneurship-share-7523290395037020160-LCn9/" target="_blank" rel="noopener noreferrer" aria-label="NYLP AI Hackathon 2026, Dukaan Saathi · 1 Nov 2026, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>NYLP AI Hackathon 2026</h3><span>Dukaan Saathi · 1 Nov 2026</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+<a href="https://www.linkedin.com/posts/umairaziz001_just-a-couple-of-challenges-famous-last-ugcPost-7515342912822530050-Ou7Y/" target="_blank" rel="noopener noreferrer" aria-label="ZeroTrace CTF, 13,835 points · 3x3cu0r, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>ZeroTrace CTF</h3><span>13,835 points · 3x3cu0r</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+<a href="https://www.linkedin.com/posts/umairaziz001_a-little-late-to-post-but-still-riding-the-ugcPost-7407715571888209920-dpyB/" target="_blank" rel="noopener noreferrer" aria-label="OffSec Echo Response, The Gauntlet · Season 1, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>OffSec Echo Response</h3><span>The Gauntlet · Season 1</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+<a href="https://www.linkedin.com/posts/umairaziz001_well-life-has-been-incredibly-busy-over-ugcPost-7452510300194476033-Yx6_/" target="_blank" rel="noopener noreferrer" aria-label="OffSec Arctic Howl, The Gauntlet · Season 2, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>OffSec Arctic Howl</h3><span>The Gauntlet · Season 2</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a></div>
+  </div>
+  <div class="frame skills">
+    <h2>Skills &amp; tools<span class="warm">.</span></h2>
+    <div class="skill-list">
+      <details open><summary>Security</summary><p>Web, API, mobile and Active Directory penetration testing, malware analysis and reverse engineering.</p><div class="tech">Burp Suite · Wireshark · Ghidra · radare2</div></details>
+      <details><summary>AI &amp; computer vision</summary><p>Machine learning, object detection and tracking, and optical character recognition.</p><div class="tech">Python · MediaPipe · YOLOv8l · TensorFlow.js</div></details>
+      <details><summary>Full-stack development</summary><p>JavaScript, TypeScript, PHP, Java, Kotlin and Solidity.</p><div class="tech">React · React Native · Node.js · Express · Android Studio · Git</div></details>
+    </div>
+  </div>
+</section>
+<section class="contact" id="contact" aria-labelledby="connect-title">
+  <div class="wings" aria-hidden="true"><img src="assets/flight.webp" width="1817" height="866" alt=""></div>
+  <div class="frame closing">
+    <div class="label">Mirpur, AJK, Pakistan</div>
+    <h2 id="connect-title">Get in touch<span class="warm">.</span></h2>
+    <div class="actions">
+      <a class="btn primary" href="https://www.linkedin.com/in/umairaziz001/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>Connect on LinkedIn</a>
+      <a class="btn" href="https://github.com/umair-aziz025" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+    </div>
+  </div>
+  <footer class="frame"><a class="wordmark" href="#home" aria-label="Umair Aziz, home"><img src="assets/mark.svg" width="44" height="38" alt=""><span>UMAIR<span class="warm">.</span></span></a><a href="#home">Back to top</a></footer>
+</section>
+</main>
+<button id="sound" aria-label="Ambient sound" aria-pressed="false">
+  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound off</span>
+</button>
+<dialog id="index" aria-labelledby="index-title">
+  <div class="index-top"><h2 id="index-title">Project index<span class="warm">.</span></h2><button class="close" aria-label="Close project index" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="filters" role="group" aria-label="Filter projects"><button data-filter="all" aria-pressed="true">All</button><button data-filter="security" aria-pressed="false">Security</button><button data-filter="AI" aria-pressed="false">AI & ML</button><button data-filter="apps" aria-pressed="false">Apps</button></div>
+  <div class="rows"><a class="row" data-tag="security" href="https://github.com/umair-aziz025/RAGShield" target="_blank" rel="noopener noreferrer"><strong>RAGShield</strong><span>AI security</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="security" href="https://github.com/umair-aziz025/pentest-audit-trail" target="_blank" rel="noopener noreferrer"><strong>Pentest Audit Trail</strong><span>Evidence integrity</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="security" href="https://github.com/umair-aziz025/phishguard-learn" target="_blank" rel="noopener noreferrer"><strong>PhishGuard Learn</strong><span>Security awareness</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="security" href="https://github.com/umair-aziz025/CTF_WRITEUPS" target="_blank" rel="noopener noreferrer"><strong>CTF write-ups</strong><span>Competition archive</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="AI" href="https://academia.edu.pk/index.php/Journals/article/view/2462" target="_blank" rel="noopener noreferrer"><strong>PPE Detection</strong><span>Computer vision</span><svg class="icon" aria-hidden="true"><use href="#i-document"/></svg></a>
+<a class="row" data-tag="AI" href="https://github.com/umair-aziz025/dukaan-saathi" target="_blank" rel="noopener noreferrer"><strong>Dukaan Saathi</strong><span>Urdu and English grocery search</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="AI" href="https://github.com/umair-aziz025/NazarSaathi" target="_blank" rel="noopener noreferrer"><strong>NazarSaathi</strong><span>Vision and bilingual OCR</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="AI" href="https://github.com/umair-aziz025/CrisisGrid" target="_blank" rel="noopener noreferrer"><strong>CrisisGrid</strong><span>AI agents</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="AI" href="https://github.com/umair-aziz025/ArchTech__Internship__Month_2" target="_blank" rel="noopener noreferrer"><strong>Fraud Detection</strong><span>Machine learning</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="AI" href="https://github.com/umair-aziz025/dynamicframe-handtracking" target="_blank" rel="noopener noreferrer"><strong>Hand Tracking</strong><span>MediaPipe</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="apps" href="https://github.com/umair-aziz025/GeoPin" target="_blank" rel="noopener noreferrer"><strong>GeoPin</strong><span>Location-based reminders</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="apps" href="https://github.com/umair-aziz025/NarrativeHub" target="_blank" rel="noopener noreferrer"><strong>NarrativeHub</strong><span>Full-stack development</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+<a class="row" data-tag="apps" href="https://github.com/umair-aziz025/ncp-portal" target="_blank" rel="noopener noreferrer"><strong>NCP Portal</strong><span>PHP and MySQL</span><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a></div>
+  <a class="view-all" href="https://github.com/umair-aziz025?tab=repositories" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>All public repositories</a>
+</dialog>
+</body>
+</html>
