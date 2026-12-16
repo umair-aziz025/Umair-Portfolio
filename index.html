@@ -9,10 +9,10 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <link rel="preload" as="image" href="assets/hunter.webp" fetchpriority="high">
 <link rel="preload" as="font" href="assets/type/mrs-saint-delafield.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=terminal2">
 <script src="motion.js" defer></script>
 <script src="site.js" defer></script>
-<script src="studio.js" defer></script>
+<script src="studio.js?v=terminal2" defer></script>
 </head>
 <body>
 <div id="curtain" aria-hidden="true"><img src="assets/mark.svg" alt=""><i></i></div>
@@ -41,7 +41,7 @@
     <a href="#skills">Skills</a><a href="#highlights">Highlights</a>
     <a href="#contact" class="mobile-contact">Contact</a>
   </nav>
-  <button id="quick" aria-label="Commands and terminal" title="Commands (Ctrl or ⌘ K)">⌘ K</button><a class="contact-button" href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Get in touch</a>
+  <button id="launch" aria-haspopup="dialog" title="Open terminal (backtick)"><span aria-hidden="true">&gt;_ </span>Terminal</button><button id="quick" aria-label="Commands and terminal" title="Commands (Ctrl or ⌘ K)">Ctrl K</button><a class="contact-button" href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Get in touch</a>
   <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
   </div>
 <i id="progress"></i></header>
@@ -151,10 +151,15 @@
     </div>
     <div class="honors"><a href="https://www.linkedin.com/posts/umairaziz001_technology-ai-entrepreneurship-share-7523290395037020160-LCn9/" target="_blank" rel="noopener noreferrer" aria-label="NYLP AI Hackathon 2026, Top 25 · Dukaan Saathi · 1 Nov 2026, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>NYLP AI Hackathon 2026</h3><span>Top 25 · Dukaan Saathi · 1 Nov 2026</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
 <a href="https://www.linkedin.com/posts/umairaziz001_just-a-couple-of-challenges-famous-last-ugcPost-7515342912822530050-Ou7Y/" target="_blank" rel="noopener noreferrer" aria-label="ZeroTrace CTF, 13,835 points · 3x3cu0r, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>ZeroTrace CTF</h3><span>13,835 points · 3x3cu0r</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
-<a href="https://www.linkedin.com/posts/umairaziz001_a-little-late-to-post-but-still-riding-the-ugcPost-7407715571888209920-dpyB/" target="_blank" rel="noopener noreferrer" aria-label="OffSec Echo Response, The Gauntlet · Season 1, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>OffSec Echo Response</h3><span>5th globally · The Gauntlet · Season 1</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+<a href="https://www.linkedin.com/posts/umairaziz001_a-little-late-to-post-but-still-riding-the-ugcPost-7407715571888209920-dpyB/" target="_blank" rel="noopener noreferrer" aria-label="OffSec Echo Response, The Gauntlet · Season 1, 5th globally. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>OffSec Echo Response</h3><span>5th globally · The Gauntlet · Season 1</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
 <a href="https://www.linkedin.com/posts/umairaziz001_well-life-has-been-incredibly-busy-over-ugcPost-7452510300194476033-Yx6_/" target="_blank" rel="noopener noreferrer" aria-label="OffSec Arctic Howl, The Gauntlet · Season 2, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>OffSec Arctic Howl</h3><span>The Gauntlet · Season 2</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a></div>
   </div>
-<div class="frame credentials"><h3>Certifications &amp; training</h3><div class="rail">
+<div class="frame credentials"><h3>Awards &amp; certifications</h3><div class="rail">
+<article><small>MUST · 2025</small>University Gold Medal<br><span>BS IT · First among 101 students</span></article>
+<article><small>Research · October 2026</small>Best Presenter Award<br><span>Intelligent Computing, Data Science and Autonomous Systems · MUST</span></article>
+<article><small>NYLP AI Hackathon · 2026</small>Top 25 · Dukaan Saathi<br><span>Team lead · WadiNova</span></article>
+<article><small>OffSec · The Gauntlet</small>Echo Response<br><span>5th globally · Season 1</span></article>
+<article><small>OffSec · The Gauntlet</small>Arctic Howl<br><span>Season 2 winner</span></article>
 <article><small>Google</small>Cybersecurity Professional Certificate</article><article><small>IBM</small>Cybersecurity Analyst Specialization</article><article><small>RedTeam Leaders</small>Certified Threat Hunting &amp; IR I</article><article><small>CyberWarFare Labs</small>Certified Cyber Security Analyst</article><article><small>CSI Linux</small>Certified Investigator</article></div>
 <div class="railnav"><button aria-label="Previous credential">←</button><button aria-label="Next credential">→</button></div></div>
 <div class="frame logbook" id="writeups"><div class="label">07 &nbsp; / &nbsp; Field notes</div><h2>CTF write-ups</h2><p>Walk through the evidence, commands and reasoning behind solutions in cryptography, forensics, reverse engineering and web security.</p><a class="btn primary" href="https://ctf-writeups-webb.vercel.app/">Read the archive ↗</a> <button class="btn" id="shell">Open terminal &gt;_</button></div>
@@ -171,7 +176,7 @@
   </div>
   <footer class="frame"><a class="wordmark" href="#home" aria-label="Umair Aziz, home"><img src="assets/mark.svg" width="44" height="38" alt=""><span>Umair<span class="warm">.</span></span></a><a href="#home">Back to top</a></footer>
 </section>
-</main>
+</main><div id="owlStatus" role="status"></div>
 <button id="sound" aria-label="Ambient sound" aria-pressed="false">
   <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound off</span>
 </button>
@@ -194,7 +199,7 @@
   <a class="view-all" href="https://github.com/umair-aziz025?tab=repositories" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>All public repositories</a>
 </dialog>
 <dialog id="study" aria-labelledby="studyTitle"><button class="dismiss" aria-label="Close case study">×</button><div id="story"></div></dialog>
-<dialog id="command" aria-label="Command palette"><button class="dismiss" aria-label="Close commands">×</button><div class="label" id="mode">Go to</div><pre id="output" hidden></pre><form><input autofocus autocomplete="off" aria-label="Command" placeholder="Search sections and projects…" spellcheck="false"></form><div id="matches"></div></dialog>
+<dialog id="command" aria-label="Command palette"><button class="dismiss" aria-label="Close commands">×</button><div class="label" id="mode">Go to</div><pre id="output" aria-live="polite" hidden></pre><form><input autofocus autocomplete="off" aria-label="Command" placeholder="Search sections and projects…" spellcheck="false" autocapitalize="none"><button id="submitCmd" type="submit">Run</button></form><div id="suggestions"><button>help</button><button>owl</button><button>flag</button><button>whoami</button></div><div id="matches"></div></dialog>
 </body>
 </html>
 

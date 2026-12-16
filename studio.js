@@ -91,7 +91,9 @@
  function choose(i){if(!items[i])return;cmd.close();items[i][1]()}
  function search(){
   cursor=0;matches.replaceChildren();
-  items=actions.filter(a=>a[0].toLowerCase().includes(input.value.trim().toLowerCase()));
+  const query=input.value.trim().toLowerCase();
+  items=actions.filter(a=>a[0].toLowerCase().includes(query));
+  if(['owl','flag','help','whoami','ls'].includes(query))items.unshift(['Run '+query+' in terminal',()=>{palette(true);run(query)}]);
   items.forEach(([name],i)=>{
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);matches.append(b)
   });
@@ -102,12 +104,16 @@
  function palette(shell=false){
   if($('.menu-open'))$('.menu').click();
   $('#mode').textContent=shell?'umair@mirpur  ~  $':'Quick navigation';
-  out.hidden=!shell;matches.hidden=shell;
+  out.hidden=!shell;matches.hidden=shell;$('#suggestions').hidden=!shell;
+  $('#submitCmd').textContent=shell?'Run':'Go';
+  cmd.setAttribute('aria-label',shell?'Portfolio terminal':'Command palette');
   input.placeholder=shell?'Type help and press Enter':'Search sections and projects…';input.value='';
-  out.textContent='Portfolio terminal · local commands only\nTry help, whoami or owl.';
+  out.textContent='Portfolio terminal · local commands only\nType a command and press Enter, or tap a shortcut below.';
   if(!cmd.open)cmd.showModal();input.focus();
   if(!shell)search()
  }
+ $('#launch').onclick=()=>palette(true);
+ if(/Mac/.test(navigator.platform))$('#quick').textContent='⌘ K';
  $('#quick').onclick=()=>palette();$('#shell').onclick=()=>palette(true);
  input.oninput=()=>{if(out.hidden)search()};
  input.onkeydown=e=>{
@@ -115,18 +121,34 @@
  };
  $('#command form').onsubmit=e=>{
   e.preventDefault();if(out.hidden)return choose(cursor);
-  const k=input.value.trim().toLowerCase();input.value='';
+  run(input.value)
+ };
+ let statusTimer;
+ function run(raw){
+  const k=raw.trim().toLowerCase();input.value='';input.focus();if(!k)return;
   if(k==='exit')return cmd.close();
   if(k==='clear'){out.textContent='';return}
   if(Object.hasOwn(sections,k)){cmd.close();jump(k);return}
-  if(k==='owl'){cmd.close();jump('home');home.classList.toggle('night');return}
+  if(k==='owl'){
+   cmd.close();jump('home');
+   const enabled=home.classList.toggle('night');
+   const status=$('#owlStatus');
+   status.textContent=enabled?'Night vision enabled · Run owl again to reset':'Amber vision restored';
+   clearTimeout(statusTimer);statusTimer=setTimeout(()=>status.textContent='',3800);return
+  }
   const replies={help:'whoami · ls · clear · exit · owl · flag\n'+Object.keys(sections).join(' · '),whoami:'Umair Aziz / Application Security & AI / Mirpur',ls:Object.keys(sections).join('  '),flag:'CTF{watch_the_amber_eyes}'};
   out.textContent+= '\n$ '+k+'\n'+(Object.hasOwn(replies,k)?replies[k]:'Unknown command. Try help.');out.scrollTop=out.scrollHeight
  };
+ all('#suggestions button').forEach(btn=>btn.onclick=()=>run(btn.textContent));
+ if(new URLSearchParams(location.search).has('terminal'))palette(true);
  document.addEventListener('keydown',e=>{
+  if(e.isComposing||e.defaultPrevented)return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
    e.preventDefault();if(cmd.open)return cmd.close();$('dialog[open]')?.close();palette()
-  }else if(e.key==='\u0060'&&!$('dialog[open]'))palette(true)
+   }else if((e.key==='\u0060'||e.code==='Backquote')&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!$('dialog[open]')&&!e.target.closest('input,textarea,select,[contenteditable]')){
+   e.preventDefault();
+   if(!e.repeat)palette(true)
+  }
  });
  // Rotate actual 3D coordinates, then project them onto accessible HTML buttons.
  const nodes=[['Python','YOLOv8l worker tracking','research'],['React','RAGShield interface','projects'],['IPFS','Encrypted evidence storage','audit'],['Node.js','Phishing awareness lessons','phishguard'],['Flask','Safety monitoring dashboard','research'],['Ethereum','Evidence permissions','audit'],['TypeScript','LLM risk reports','projects'],['SQLite','Audit records','audit'],['YOLOv8l','PPE detection','research'],['Burp Suite','Application assessments','experience'],['Vite','RAGShield development','projects'],['PostgreSQL','Safety session logs','research']];

@@ -352,7 +352,7 @@ footer .wordmark{font-size:1.8rem}
 @media(max-width:760px){h1{font-size:clamp(3.5rem,17vw,7rem)}.bar .wordmark{font-size:1.8rem}}
 
 /* Midnight edition */
-:root{--ink:#0d0f12;--paper:#f5f2ec;--warm:#ff9138;--muted:#b9b9bd;--line:#ffffff25;--gold:#e8b887;--sans:Inter,'Work Sans',Arial,sans-serif;--serif:Manrope,var(--sans);--mono:'IBM Plex Mono',monospace}
+:root{--ink:#0d0f12;--paper:#f5f2ec;--warm:#ff9138;--muted:#a6a6ab;--line:#ffffff25;--gold:#e8b887;--sans:Inter,'Work Sans',Arial,sans-serif;--serif:Manrope,var(--sans);--mono:'IBM Plex Mono',monospace}
 #header.dark,.menu-open #header{background:#0d0f12ed}
 #navigation{gap:clamp(18px,2vw,38px);margin-inline:auto}
 #quick{border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:13px var(--mono);margin-right:18px;color:var(--gold)}
@@ -487,3 +487,20 @@ figcaption{margin-top:14px;font-size:.72rem}
  .cinema .wings{position:relative;visibility:visible;top:auto;left:auto;translate:none;margin:0 auto;width:min(88vw,73svh,1000px)}
 }
 @media(max-width:760px){.hero .roles{font-size:min(4.4vw,1.35rem)}}
+
+#launch{font:13px var(--mono);color:var(--paper);margin-right:15px;min-height:40px}
+#launch span,#launch:hover{color:var(--warm)}
+#command form{display:flex;gap:8px;flex:none}
+#command input{min-width:0}
+#submitCmd{padding:0 18px;background:var(--warm);color:var(--ink);border-radius:6px;font-weight:600}
+#suggestions{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
+#suggestions button{padding:7px 12px;border:1px solid var(--line);border-radius:5px;font:13px var(--mono);color:var(--gold)}
+#suggestions button:hover{border-color:var(--gold)}
+#output{min-height:62px;font-size:.88rem;margin-top:0}
+#owlStatus:not(:empty){position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:#0d0f12ee;border:1px solid var(--line);padding:12px 20px;z-index:10;text-align:center;color:#edf6ff;font:13px/1.5 var(--mono);border-radius:8px;pointer-events:none}
+body:has(.night) #film{filter:hue-rotate(165deg)}
+.rail article span{font:400 .93rem/1.5 var(--sans);color:var(--muted)}
+@media(max-width:1160px){#quick{display:none}#launch{margin-right:10px}}
+@media(max-width:950px){#launch{margin-left:auto;font-size:12px}#launch span{display:none}}
+@media(max-width:510px){.bar .wordmark img{display:none}#command .label{justify-content:start;font-size:.68rem;letter-spacing:.05em}#command .label:before{display:none}#command .dismiss{top:5px;right:7px}#suggestions{gap:5px}#suggestions button{padding:9px 7px;font-size:12px}#owlStatus:not(:empty){width:80%}}
+@media(max-width:360px){.bar .contact-button{display:none}#header.dark .wordmark span{display:inline}}
