@@ -349,13 +349,71 @@
    }
   }
  },{rootMargin:'110% 0px'});
+ // One visible subject across each movie / chapter / movie boundary.
+ const docks=['.medal','.core','.prize'].map((selector,i)=>{
+  const image=document.querySelector(selector);
+  const chapter=image.closest('section,#skills');
+  const floating=image.cloneNode(false);
+  floating.className='traveller';floating.loading='eager';
+  document.body.append(floating);
+  return {image,chapter,floating,arrival:groups[i],departure:groups[i+1]};
+ });
+ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+ function connect(){
+  const paths=[];
+  for(const {image,chapter,floating,arrival,departure} of docks){
+   const end=arrival.el.getBoundingClientRect().bottom;
+   const start=departure.el.getBoundingClientRect().top;
+   const h=arrival.stage.offsetHeight;
+   const incoming=h-end<=start;
+   // End the approach before the next take can start, even on very tall displays.
+   const gap=start-end;
+
+   const distance=incoming?h-end:start;
+
+   const target=image.getBoundingClientRect();
+   const cy=target.top+target.height/2;
+   const cx=target.left+target.width/2;
+   const edge=Math.min((gap+h)*.48,incoming?.84*h:Math.min(h,Math.max(.84*h,start-cy+.32*h)));
+   const longExit=!incoming && target.bottom-start < -edge;
+   const center=document.documentElement.clientWidth/2;
+
+   const moving=!reduced.matches && distance>=0 && distance<edge;
+   const ownsImage=moving && !longExit;
+   image.style.visibility=ownsImage?'hidden':'';
+   floating.hidden=!moving;
+   if(moving){
+    const ratio=distance/edge;
+    const u=smooth(ratio/(incoming?.86:1));
+    const src=incoming?arrival.clips.at(-1).video:departure.clips[0].video;
+    const full=src.offsetWidth;
+    const native=Math.min(target.width,target.height*16/9);
+    const size=full+(native-full)*u;
+    const x=center+(longExit?0:cx-center)*u;
+    // Follow the landing point while the page itself moves underneath.
+    const aim=incoming?cy-edge*(.86-ratio)*(1-smooth((ratio-.37)/.49))
+      :cy+edge*(1-ratio)*(1-smooth((ratio-.78)/.22));
+    const y=h/2+((longExit?h*.91:aim)-h/2)*u;
+    floating.style.width=size+'px';
+    floating.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
+    floating.style.opacity=longExit?1-smooth((ratio-.42)/.58):1;
+    if(!longExit){
+     chapter.style.opacity=smooth((ratio-(incoming?.70:.73))/.24);
+    }else chapter.style.opacity='';
+    paths.push({x,y,radius:Math.min(size*.20,h*.37),u:incoming?ratio:1-ratio});
+   }else chapter.style.opacity='';
+  }
+  window.dispatchEvent(new CustomEvent('embers',{detail:paths}));
+ }
  let raf=0,last=-1,previousCue=null;
  function draw(){
-  raf=0;if(reduced.matches)return;
+  raf=0;connect();if(reduced.matches)return;
   for(const {stage,el,clips} of groups){
    const r=el.getBoundingClientRect(),h=stage.offsetHeight;
    if(!h||r.top>innerHeight||r.bottom<0)continue;
    const raw=-r.top/(r.height-h),p=clamp(raw)*clips.length;
+   const first=el===groups[0].el,final=el===groups.at(-1).el;
+   stage.style.visibility=(!first&&raw<=0)||(!final&&raw>=1)?'hidden':'';
    const index=Math.min(clips.length-1,Math.floor(p));
    const t=p-index;
    const n=Number(clips[index].video.dataset.src.slice(6,8));
@@ -368,7 +426,7 @@
      dispatchEvent(new CustomEvent('latch',{detail:cue}));
     previousCue={n,cue};
    }
-   if(n!==11)stage.style.opacity=clamp(Math.min((innerHeight-r.top)/(.64*h),r.bottom/(.65*h)));
+   if(n!==11)stage.style.opacity=first?clamp((innerHeight-r.top)/(.64*h)):1;
    clips.forEach(({video,set},i)=>{
     const q=clamp(p-i);
     const k=Number(video.dataset.src.slice(6,8));

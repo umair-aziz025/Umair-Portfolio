@@ -221,6 +221,34 @@
     lastY=-1;
     if(!frame) frame=requestAnimationFrame(draw);
   }
+  // Scroll-driven perspective burst. Reversing scroll retraces the same paths.
+  let bursts=[];
+  window.addEventListener('embers',e=>{bursts=e.detail});
+  function burst(x,y,radius,u){
+    if(u<=0||u>=1)return;
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    const density=small?54:104;
+    for(let i=0;i<density;i++){
+      const s=sparks[i],p=clamp((u-.18*s.x)/.82);
+      if(p<=0||p>=1)continue;
+      const depth=1/(1-.58*p*s.z);
+      const theta=s.phase+.32*p*(s.y-.5);
+      const reach=radius*(.76+.38*s.y)+Math.min(w,h)*(.11+.53*s.x)*p*depth;
+      const a=x+cos(theta)*reach,b=y+sin(theta)*reach;
+      const size=(.6+2.6*s.z)*depth*(small?.8:1);
+      ctx.globalAlpha=sin(Math.PI*p)*(.32+s.light*.62);
+      ctx.drawImage(glow,a-size*5,b-size*5,size*10,size*10);
+      if(i%5===0){
+        ctx.beginPath();ctx.arc(a,b,size*1.35,0,tau);
+        ctx.strokeStyle=tones[i%5];ctx.lineWidth=.75;ctx.stroke();
+      }else{
+        ctx.beginPath();ctx.arc(a,b,size*.54,0,tau);
+        ctx.fillStyle=tones[i%5];ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function atmosphere(t,scroll) {
     const total=small ? 65 : 142;
     for(let i=0;i<total;i++){
@@ -340,6 +368,7 @@
     mouseX+=(xAim-mouseX)*.07;mouseY+=(yAim-mouseY)*.07;
     ctx.clearRect(0,0,w,h);
     atmosphere(t,scroll);
+    for(const path of bursts)burst(path.x,path.y,path.radius,path.u);
     const poses=[];
     let passing=-1,progress=0;
     for(let i=0;i<layout.length;i++){
