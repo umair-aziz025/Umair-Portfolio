@@ -704,10 +704,18 @@ main .ink{
  #curtain ~ header .signing .action-text{animation-delay:.72s}
  #curtain ~ main .hero .signing .action-text{animation-delay:.82s}
  #curtain ~ main .hero .signing .pen,#curtain ~ header .signing .pen{animation-delay:.95s}
- #navigation a:is(:hover,:focus-visible,:active) > span,
- :is(.btn,.contact-button):is(:hover,:focus-visible,:active) .action-text{animation:buttonEcho .32s steps(1,end)}
- :is(.btn,.contact-button):is(:hover,:focus-visible,:active) .pen{animation:resign .48s ease-out}
- button:not(.btn,.hunter,.menu,#sound):is(:hover,:focus-visible,:active){animation:controlEcho .32s steps(1,end)}
+ @media (any-hover:hover){
+ #navigation a:is(:hover,:focus-visible) > span,
+ :is(.btn,.contact-button):is(:hover,:focus-visible) .action-text{animation:buttonEcho .32s steps(1,end)}
+ :is(.btn,.contact-button):is(:hover,:focus-visible) .pen{animation:resign .48s ease-out}
+ button:not(.btn,.hunter,.menu,#sound):is(:hover,:focus-visible){animation:controlEcho .32s steps(1,end)}
+ }
+ @media (any-hover:none){
+ #navigation a:focus-visible > span,
+ :is(.btn,.contact-button):focus-visible .action-text{animation:buttonEcho .32s steps(1,end)}
+ :is(.btn,.contact-button):focus-visible .pen{animation:resign .48s ease-out}
+ button:not(.btn,.hunter,.menu,#sound):focus-visible{animation:controlEcho .32s steps(1,end)}
+ }
  @keyframes buttonSignal{
   from{opacity:.2;translate:0 .3em}
   36%{opacity:1;translate:.1em 0;text-shadow:-.15em 0 currentColor}

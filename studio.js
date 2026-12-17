@@ -10,10 +10,8 @@
   '.honors span','.flow span','.row strong','.row span','#awardBody small',
   '.wordmark > span','footer a:not(.wordmark)','.scroll span','#sound-label'
  ].join(',');
- function echoText(event){
-  if(reduced.matches || event.pointerType!=='mouse' || event.buttons)return;
-  const text=event.target.closest(echoTargets);
-  if(!text || text.contains(event.relatedTarget))return;
+ function echoText(text){
+  if(!text || reduced.matches)return;
   const style=getComputedStyle(text);
   const accent=style.getPropertyValue('--warm').trim();
   const shift=Math.min(5,parseFloat(style.fontSize)*.11);
@@ -22,7 +20,34 @@
     {textShadow:'none'},split(-shift*.65,accent),{textShadow:'none'}],
     {duration:320,easing:'steps(5, end)'});
  }
- document.addEventListener('pointerover',echoText);
+ document.addEventListener('pointerover',event=>{
+  if(event.pointerType!=='mouse'||event.buttons)return;
+  const text=event.target.closest(echoTargets);
+  if(text && !text.contains(event.relatedTarget))echoText(text);
+ });
+ // Wait for a completed tap. Native scrolling, zoom, selection and links
+ // stay in control of the gesture, including on touch-enabled laptops.
+ let tap=null;
+ const touchControl='#navigation a,.btn,.contact-button,button:not(.hunter,.menu,#sound)';
+ document.addEventListener('pointerdown',e=>{
+  tap=null;
+  if(!e.isPrimary || e.pointerType!=='touch' || reduced.matches)return;
+  const control=e.target.closest(touchControl);
+  const text=control?.querySelector('.action-text') || control || e.target.closest(echoTargets);
+  if(text)tap={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,text};
+ },{passive:true});
+ function checkTap(e){
+  if(tap?.id!==e.pointerId)return;
+  if(e.type==='pointercancel'||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10){
+   tap=null;
+  }else if(e.type==='pointerup'){
+   if(e.timeStamp-tap.time<500)echoText(tap.text);
+   tap=null;
+  }
+ }
+ for(const type of ['pointermove','pointerup','pointercancel']){
+  document.addEventListener(type,checkTap,{passive:true});
+ }
  // Hover previews the palette. Click to keep it across sections and dialogs.
  const owl=$('.hunter'),root=document.documentElement;
  const themes=[
@@ -119,6 +144,7 @@
  },{rootMargin:'-8% 0px -8% 0px'});
  // Hover takes over the entrance without replaying it on pointer exit.
  function finishEntry(event){
+  if(event.pointerType==='touch')return;
   const button=event.target.closest('.btn,.contact-button');
   if(button)button.classList.remove('signing');
  }
