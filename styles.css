@@ -376,7 +376,6 @@ h1{font-size:min(10.5vw,18svh,11.2rem);line-height:1.18}
 @keyframes lift{to{opacity:0;visibility:hidden}}
 @keyframes arrive{from{opacity:0;transform:scale(.7);filter:blur(7px)}}
 @keyframes write{from{clip-path:inset(-45% 110% -45% -12%)}to{clip-path:inset(-45% -15% -45% -12%)}}
-#name{animation:write 1.6s .6s cubic-bezier(.27,.55,.38,1) both}
 #ring,#light{position:fixed;top:0;left:0;pointer-events:none;display:none}
 @media(pointer:fine) and (prefers-reduced-motion:no-preference){
  #ring{display:block;z-index:60;width:28px;height:28px;translate:-50% -50%;border-radius:50%;border:1px solid color-mix(in srgb,var(--warm) 61%,transparent);opacity:0;transition:width .2s,height .2s,opacity .2s}
@@ -658,7 +657,7 @@ main .ink{
 #research-title .ink,#wins-title .ink{font-size:1.48em}
 .credentials .ink{font-size:1.5em}
 @media(prefers-reduced-motion:no-preference){
- .signing{animation:signalLock .38s steps(1,end)}
+ :is(h1,h2,h3).signing{animation:signalLock .38s steps(1,end)}
  .signing .ink{animation:inkStroke .78s .12s cubic-bezier(.35,.06,.23,1) backwards}
  @keyframes signalLock{
   0%{transform:translate(-.04em,.08em);clip-path:inset(0 0 46% -10%);text-shadow:.08em 0 var(--warm)}
@@ -672,4 +671,53 @@ main .ink{
   from{clip-path:inset(-55% 120% -60% -20%);text-shadow:0 0 .18em var(--warm)}
   to{clip-path:inset(-55% -35% -60% -20%);text-shadow:0 0 0 transparent}
  }
+}
+
+/* A bold first name and the same signed finish as the chapter titles. */
+#name{font:650 min(8.2vw,14svh,9rem)/1.16 var(--serif);letter-spacing:-.065em}
+#name .ink{font-size:1.43em;letter-spacing:0;margin-left:.025em}
+.action-text{display:inline-block;white-space:nowrap;pointer-events:none}
+.pen{
+ display:inline-block;vertical-align:-.08em;margin-inline:.12em;
+ font:400 1.78em/.88 var(--signature);letter-spacing:.015em;
+ -webkit-text-stroke:.014em currentColor;transform:rotate(-3deg)
+}
+.btn:not(.primary) .pen{color:var(--gold)}
+.contact-button .pen{font-size:1.65em}
+@media(max-width:760px),(max-width:1280px) and (max-aspect-ratio:4/5){
+ #name{font-size:min(15.1vw,6.5rem);margin-top:.09em}
+ .hero .roles{margin-top:max(12px,1.4svh)}
+ .btn{padding-inline:12px}
+}
+@media(max-width:400px){
+ .btn,.hero .btn{font-size:.8rem;padding-inline:9px}
+ .closing .actions{gap:7px}
+ .contact-button{padding-inline:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #curtain ~ main #name.signing{animation-delay:.62s;animation-fill-mode:backwards}
+ #curtain ~ main #name.signing .ink{animation-delay:.8s;animation-duration:1.15s}
+ #name.signing + .roles{animation:buttonSignal .42s .2s backwards}
+ #curtain ~ main #name.signing + .roles{animation-delay:.86s}
+ .signing .action-text{animation:buttonSignal .42s .12s backwards}
+ .signing .pen{animation:inkStroke .6s .19s backwards}
+ #curtain ~ header .signing .action-text{animation-delay:.72s}
+ #curtain ~ main .hero .signing .action-text{animation-delay:.82s}
+ #curtain ~ main .hero .signing .pen,#curtain ~ header .signing .pen{animation-delay:.95s}
+ :is(.btn,.contact-button):is(:hover,:focus-visible,:active) .action-text{animation:buttonEcho .32s steps(1,end)}
+ :is(.btn,.contact-button):is(:hover,:focus-visible,:active) .pen{animation:resign .48s ease-out}
+ button:not(.btn,.hunter,.menu,#sound):is(:hover,:focus-visible,:active){animation:controlEcho .32s steps(1,end)}
+ @keyframes buttonSignal{
+  from{opacity:.2;translate:0 .3em}
+  36%{opacity:1;translate:.1em 0;text-shadow:-.15em 0 currentColor}
+  47%{translate:-.07em 0;text-shadow:.07em 0 currentColor}
+  66%,to{translate:0;text-shadow:none}
+ }
+ @keyframes buttonEcho{
+  0%,53%{translate:.09em;text-shadow:-.16em 0 currentColor}
+  21%{translate:-.07em;clip-path:inset(14% -15% 0)}
+  72%,to{translate:0;text-shadow:none;clip-path:none}
+ }
+ @keyframes resign{from{clip-path:inset(-60% 70% -60% -25%)}to{clip-path:inset(-60% -30% -60% -25%)}}
+ @keyframes controlEcho{0%,48%{text-shadow:2px 0 var(--warm)}22%{text-shadow:-2px 0 var(--gold)}70%,to{text-shadow:none}}
 }

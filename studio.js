@@ -47,6 +47,8 @@
  });
  // Fast start, even if media is still arriving.
  if(location.hash || scrollY || reduced.matches) $('#curtain').remove();
+ // Keep the intro delays stable until the signature has finished.
+ else setTimeout(()=>$('#curtain')?.remove(),2300);
  function progress(){
   $('#progress').style.transform='scaleX('+scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';
  }
@@ -94,6 +96,14 @@
   }
   scheduleTitles();
  },{rootMargin:'-8% 0px -8% 0px'});
+ // Hover takes over the entrance without replaying it on pointer exit.
+ function finishEntry(event){
+  const button=event.target.closest('.btn,.contact-button');
+  if(button)button.classList.remove('signing');
+ }
+ document.addEventListener('pointerover',finishEntry);
+ document.addEventListener('focusin',finishEntry);
+ all('.btn,.contact-button').forEach(button=>titles.observe(button));
  all('main .ink').forEach(span=>titles.observe(span.parentElement));
  window.addEventListener('scroll',scheduleTitles,{passive:true});
  window.addEventListener('resize',scheduleTitles);
@@ -176,11 +186,13 @@
  function show(id){
   const [title,img,alt,problem,design,a,b,c,challenge,result]=stories[id];
   const section=$('#'+id),url=all('#index .row').find(r=>r.querySelector('strong').textContent===title).href;
+  all('#story .btn').forEach(button=>{titles.unobserve(button);waiting.delete(button)});
   $('#story').innerHTML=`<div class="label">Project study / 0${Object.keys(stories).indexOf(id)+1}</div><h2 id="studyTitle">${title}</h2><div class="tech">${section.querySelector('.tech').textContent}</div>
    <p>${problem}</p><figure><img src="assets/${img}.png" alt="${alt}"><figcaption>${alt}</figcaption></figure>
    <h3>How it works</h3><p>${design}</p><div class="flow"><span>${a}</span>→<span>${b}</span>→<span>${c}</span></div>
    <h3>Engineering challenge</h3><p>${challenge}</p><h3>Result</h3><p>${result}</p>
-   <div class="actions"><a class="btn primary" href="${url}" target="_blank" rel="noopener">GitHub ↗</a>${id==='phishguard'?'<a class="btn" href="https://phishguard-learn.vercel.app/" target="_blank" rel="noopener">Live demo ↗</a>':''}<button class="btn" id="nextStudy">Next study →</button></div>`;
+   <div class="actions"><a class="btn primary" href="${url}" target="_blank" rel="noopener"><span class="action-text"><span class="pen">Visit</span> GitHub ↗</span></a>${id==='phishguard'?'<a class="btn" href="https://phishguard-learn.vercel.app/" target="_blank" rel="noopener"><span class="action-text">Live <span class="pen">demo</span> ↗</span></a>':''}<button class="btn" id="nextStudy"><span class="action-text">Next <span class="pen">study</span> →</span></button></div>`;
+  all('#story .btn').forEach(button=>titles.observe(button));
   $('#nextStudy').onclick=()=>show(Object.keys(stories)[(Object.keys(stories).indexOf(id)+1)%3]);
   if(!study.open)study.showModal();
   study.scrollTop=0;study.querySelector('.dismiss').focus()
