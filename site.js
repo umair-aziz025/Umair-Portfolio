@@ -2,6 +2,14 @@
   'use strict';
   const one = (s) => document.querySelector(s);
   const all = (s) => Array.from(document.querySelectorAll(s));
+  // Native input controls can ignore user-select. Keep a single typing caret.
+  const commandInput=one('#command input');
+  commandInput.addEventListener('select',()=>{
+    const {selectionStart,selectionEnd,selectionDirection}=commandInput;
+    if(selectionStart===selectionEnd)return;
+    const caret=selectionDirection==='backward'?selectionStart:selectionEnd;
+    commandInput.setSelectionRange(caret,caret);
+  });
   const header = one('header');
   const menu = one('.menu');
   const links = all('#navigation a');
