@@ -2,6 +2,27 @@
  const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(pointer:fine)');
  const home=$('.hero'), ring=$('#ring'),light=$('#light'),eyes=$('.eyes');
+ // Keep each glitch on the text itself. Leave transforms and clipping to
+ // the scroll choreography and signature reveal.
+ const echoTargets=[
+  'h1','h2','h3','p','summary','dt','dd','figcaption','.label','.roles','.tech',
+  '.chapters a','.source a','#stats','.method a','#skilldetail a','#skilldetail small',
+  '.honors span','.flow span','.row strong','.row span','#awardBody small',
+  '.wordmark > span','footer a:not(.wordmark)','.scroll span','#sound-label'
+ ].join(',');
+ function echoText(event){
+  if(reduced.matches || event.pointerType!=='mouse' || event.buttons)return;
+  const text=event.target.closest(echoTargets);
+  if(!text || text.contains(event.relatedTarget))return;
+  const style=getComputedStyle(text);
+  const accent=style.getPropertyValue('--warm').trim();
+  const shift=Math.min(5,parseFloat(style.fontSize)*.11);
+  const split=(x,color)=>({textShadow:x+'px 0 '+color+', '+(-x*.6)+'px 0 currentColor'});
+  text.animate([split(-shift,accent),split(shift,'currentColor'),
+    {textShadow:'none'},split(-shift*.65,accent),{textShadow:'none'}],
+    {duration:320,easing:'steps(5, end)'});
+ }
+ document.addEventListener('pointerover',echoText);
  // Hover previews the palette. Click to keep it across sections and dialogs.
  const owl=$('.hunter'),root=document.documentElement;
  const themes=[

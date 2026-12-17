@@ -362,7 +362,7 @@ footer .wordmark{font-size:1.8rem}
 .label,small,figcaption{color:var(--gold);text-transform:uppercase;letter-spacing:.12em}
 h2,h3,summary,.honors h3{font-weight:600;line-height:1.09}
 h2 em{font-style:normal;color:var(--gold)}
-.hero .roles{font-family:Manrope,var(--sans);font-weight:600;letter-spacing:-.025em}
+.hero .roles{position:relative;font-family:Manrope,var(--sans);font-weight:600;letter-spacing:-.025em}
 h1{font-size:min(10.5vw,18svh,11.2rem);line-height:1.18}
 .btn,.contact-button{border-radius:7px;transition:translate .16s,color .22s,background .22s,border-color .22s,transform .22s}
 .filters [aria-pressed=true],.skip,::selection{color:var(--ink);background:var(--warm);border-color:var(--warm)}
