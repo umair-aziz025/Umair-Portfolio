@@ -68,21 +68,6 @@
   };
   a.onpointerleave=()=>a.style.translate='';
  });
- // Momentum for conventional mouse wheels only. Preserve native touch, zoom and nested scrolling.
- let target=0,raf=0;
- function stop(){cancelAnimationFrame(raf);raf=0}
- function glide(){
-  let d=target-scrollY;
-  window.scrollTo({top:Math.abs(d)<2?target:scrollY+d*.21,behavior:'instant'});
-  raf=Math.abs(d)<2?0:requestAnimationFrame(glide)
- }
- window.addEventListener('wheel',e=>{
-  if(reduced.matches||!fine.matches||e.ctrlKey||e.shiftKey||e.deltaX||e.deltaMode||Math.abs(e.deltaY)<70||e.target.closest('dialog,.rail,#navigation')||$('dialog[open],.menu-open')||!e.cancelable){stop();return}
-  e.preventDefault();
-  target=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,(raf?target:scrollY)+e.deltaY));
-  if(!raf)raf=requestAnimationFrame(glide)
- },{passive:false});
- ['keydown','pointerdown','touchstart'].forEach(k=>window.addEventListener(k,stop,{passive:true}));
  const seen=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
   if(!isIntersecting)return;
   seen.unobserve(target);
@@ -257,7 +242,7 @@
   const w=orbit.clientWidth,h=orbit.clientHeight;if(!w||!h)return;
   if(canvas.width!==2*w||canvas.height!==2*h){canvas.width=2*w;canvas.height=2*h;ctx.scale(2,2)}
   ctx.clearRect(0,0,w,h);
-  if(!orbit.matches(':hover,:focus-within')&&!reduced.matches)angle+=Math.min(50,now-previous)*.00024;
+  if(!orbit.matches(':hover,:focus-within')&&!reduced.matches)angle+=Math.max(0,Math.min(50,now-previous))*.00024;
   previous=now;
   const sizes=buttons.map(b=>[b.offsetWidth,b.offsetHeight]);
   const pts=buttons.map((b,i)=>{
@@ -374,7 +359,12 @@
    const target=image.getBoundingClientRect();
    const cy=target.top+target.height/2;
    const cx=target.left+target.width/2;
-   const edge=Math.min((gap+h)*.48,incoming?.84*h:Math.min(h,Math.max(.84*h,start-cy+.32*h)));
+   // Leave the entire chapter readable at the navigation anchor, even when
+   // the viewport is taller than the content or very short in landscape.
+   const inset=parseFloat(getComputedStyle(chapter).scrollMarginTop)||0;
+   const edge=Math.max(1,Math.min((gap+h)*.48,incoming
+     ? Math.min(.84*h,h-inset)
+     : Math.min(.94*gap,h,Math.max(.84*h,start-cy+.32*h))));
    const longExit=!incoming && target.bottom-start < -edge;
    const center=document.documentElement.clientWidth/2;
 

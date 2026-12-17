@@ -31,7 +31,7 @@
   g.fillStyle=grad;g.fillRect(0,0,48,48);
 
   // Sample the lit contours so the particles start and end on the actual subjects.
-  const count=4600;
+  const count=2200;
   const points = art.map(()=>null);
   const orbit = Array.from({length:count},(_,i)=>{
     const y=1-2*(i+.5)/count;
@@ -77,6 +77,8 @@
   const finale=document.querySelector('[data-shots="11"] .stage');
   let handoff=0,finalHeight=0;
   const tiles=new Map();
+  let decoding=0,flightStop=0;
+  const pending={ready:false};
   let opening=scrollY<5 && !location.hash && !reduced.matches;
   let lastScene=-1, drawnReel=-1;
   let openingRequested=null, start=0, lastFrame='', contactTop=0;
@@ -88,6 +90,10 @@
     const key=id+'-'+n;
     let entry=tiles.get(key);
     if(!entry){
+      // Retry the currently visible frame on the next draw. Never queue stale
+      // requests for every sheet passed during a fast wheel or touch gesture.
+      if(decoding>=2)return pending;
+      decoding++;
       const img=new Image();
       entry={img,ready:false};
       img.decoding='async';
@@ -95,11 +101,11 @@
       img.decode().then(()=>entry.ready=true).catch(()=>{
         entry.failed=true;
         setTimeout(()=>{if(tiles.get(key)===entry)tiles.delete(key)},5000);
-      });
+      }).finally(()=>{decoding--});
     }
     tiles.delete(key);
     tiles.set(key,entry);
-    if(tiles.size>(small?5:7)) tiles.delete(tiles.keys().next().value);
+    if(tiles.size>(small?4:5)) tiles.delete(tiles.keys().next().value);
     return entry;
   }
   function show(id,t,x,y,width,opacity){
@@ -107,8 +113,7 @@
     const s=Math.floor(index/12);
     const target=sheet(id,s);
     sheet(id,s+1);sheet(id,s-1);
-    if(s<2)sheet(id,s+2);
-    if(s>7)sheet(id,s-2);
+
     let source=target,cell=index%12;
     if(!target.ready){
       const prev=tiles.get(id+'-'+(s-1)),next=tiles.get(id+'-'+(s+1));
@@ -130,7 +135,7 @@
   film.width=960;film.height=540;
   function flightProgress(scroll){
     // A short contact section may reach the end of the page before its top aligns.
-    const stop=Math.min(contactTop,document.documentElement.scrollHeight-h);
+    const stop=flightStop;
     return clamp((scroll-handoff)/Math.max(1,stop-handoff));
   }
   function movie(ms,scroll,poses){
@@ -159,8 +164,8 @@
     for(let i=0;i<4;i++){
       const b=layout[i+1];
       const a=layout[i];
-      if(scroll<a.focus || scroll>b.focus)continue;
-      const u=(scroll-a.focus)/(b.focus-a.focus);
+      if(scroll<a.end || scroll>b.top)continue;
+      const u=(scroll-a.end)/Math.max(1,b.top-a.end);
       const t=clamp((u-.06)/.88);
       if(t===0 || t===1){
         sheet(i+1,t===0?0:9);sheet(i+1,t===0?1:8);
@@ -204,16 +209,19 @@
     clearStyles();
     w=document.documentElement.clientWidth;h=window.innerHeight;
     small = getComputedStyle(art[0]).position === 'relative';
-    ratio=Math.min(window.devicePixelRatio||1,small ? 1.6 : 1.35);
-    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    ratio=Math.min(window.devicePixelRatio||1,small ? 1.6 : 1.35,Math.sqrt(2100000/(w*h)));
+    const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+    if(canvas.width!==cw)canvas.width=cw;
+    if(canvas.height!==ch)canvas.height=ch;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const sy=window.scrollY;
     layout=sections.map((el,i)=>{
       const rect=el.getBoundingClientRect(),r=art[i].getBoundingClientRect();
       const top=rect.top+sy,focus=top+Math.max(0,(rect.height-h)/2);
-      return {x:r.left+r.width/2,y:r.top+r.height/2+sy,top,focus,w:r.width,h:r.height,base:rect.height};
+      return {x:r.left+r.width/2,y:r.top+r.height/2+sy,top,focus,end:top+Math.max(0,rect.height-h),w:r.width,h:r.height,base:rect.height};
     });
     contactTop=contact.getBoundingClientRect().top+sy;
+    flightStop=Math.min(contactTop,document.documentElement.scrollHeight-h);
     finalHeight=finale.offsetHeight;
     handoff=finale.parentNode.getBoundingClientRect().bottom+sy-finalHeight;
 
@@ -374,13 +382,17 @@
     ctx.clearRect(0,0,w,h);
     atmosphere(t,scroll);
     for(const path of bursts)burst(path.x,path.y,path.radius,path.u);
+    // Past Research, only the atmosphere and final flight need updating.
+    const beyond=scroll>layout[4].end+h;
     const poses=[];
     let passing=-1,progress=0;
     for(let i=0;i<layout.length;i++){
+      if(beyond && art[i].style.opacity==='0' && copies[i].style.opacity==='0')continue;
       const item=layout[i],before=layout[i-1],after=layout[i+1];
-      const delta=scroll-item.focus;
-      const duration=delta<0 && before ? item.focus-before.focus : (after ? after.focus-item.focus : item.base);
-      const pos=delta/duration,dist=Math.abs(pos);
+      // Hold the scene while a short screen scrolls through its full copy.
+      const delta=scroll<item.top?scroll-item.top:Math.max(0,scroll-item.end);
+      const duration=delta<0 && before ? item.top-before.end : (after ? after.top-item.end : h);
+      const pos=delta/Math.max(1,duration),dist=Math.abs(pos);
       const last=i===layout.length-1 && pos>0;
       const drift=sin(1.06*t+i)* (i===0?3:8);
       const shift=range(.06,.58,dist);
@@ -397,14 +409,14 @@
       poses.push({x:item.x+dx,y:item.y-scroll+dy,w:item.w*scale,h:item.h*scale});
       if(after && pos>.105 && pos<.895){passing=i;progress=pos;}
       const c=copies[i].style;
-      c.opacity=small ? 1 : 1-range(.27,.49,dist);
+      c.opacity=beyond ? 0 : small ? 1 : 1-range(.27,.49,dist);
       c.pointerEvents=small || dist<.46 ? '' : 'none';
       if (footers[i]) {
         const fade = small ? 1-range(.10,.26,dist) : 1-range(.08,.275,dist);
         footers[i].style.opacity=fade;
         footers[i].style.pointerEvents=fade>.06?'':'none';
       }
-      c.transform=small ? 'none' : 'translate3d(0,'+Math.round(delta*.21)+'px,0)';
+      c.transform=small ? 'none' : 'translate3d(0,'+Math.round(Math.max(-h,Math.min(h,delta))*.21)+'px,0)';
     }
     const active=movie(ms,scroll,poses);
     if(opening && start && ms-start>2150)sheet(1,0);

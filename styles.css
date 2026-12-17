@@ -10,7 +10,7 @@
  --initial:100vh;--initial:100svh
 }
 *{box-sizing:border-box}
-html{background:var(--ink);scroll-behavior:smooth;scrollbar-color:var(--warm) var(--ink)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--ink);scroll-behavior:smooth;scrollbar-color:var(--warm) var(--ink)}
 body{margin:0;font:1rem/1.55 var(--sans);color:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a,button,summary{color:inherit;font:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{background:none;border:0;padding:0}
@@ -30,7 +30,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 #atmosphere{z-index:2}
 main{position:relative;overflow:clip}
 #header{position:fixed;z-index:8;top:0;left:0;width:100%;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
-#header.dark,.menu-open #header{background:#202225ef;backdrop-filter:blur(20px);border-color:var(--line)}
+#header.dark,.menu-open #header{background:#202225ef;backdrop-filter:blur(8px);border-color:var(--line)}
 .bar{display:flex;justify-content:space-between;align-items:center;height:var(--head);transition:height .32s}
 #header.dark .bar{height:min(76px,var(--head))}
 .wordmark{display:inline-flex;align-items:center;gap:11px;font:400 1.55rem/1 var(--serif);letter-spacing:-.04em}
@@ -195,7 +195,7 @@ dialog::backdrop{backdrop-filter:blur(12px);background:#030304bf}
  .hunter{width:53vw;left:75%}
  .actions{gap:10px}
 }
-@media(max-width:760px),(max-width:950px) and (max-aspect-ratio:4/5){
+@media(max-width:760px),(max-width:1280px) and (max-aspect-ratio:4/5){
  :root{--gutter:6vw;--head:72px}
  .bar{justify-content:start}
  .bar .wordmark{font-size:1.125rem;gap:8px}
@@ -325,7 +325,7 @@ footer .wordmark{font-size:1.8rem}
             linear-gradient(90deg,transparent,#000 19%,#000 84%,transparent)
 }
 #atmosphere{opacity:.82}
-@media(min-width:761px) and (min-aspect-ratio:5/4), (min-width:951px){
+@media(min-width:761px) and (min-aspect-ratio:5/4), (min-width:951px) and (min-aspect-ratio:4/5){
  .hunter{width:min(60vw,105svh,1060px);top:52%}
  .hero{min-height:var(--initial);padding:var(--head) 0 max(84px,12svh)}
  .hero-foot{bottom:clamp(12px,3.6svh,44px)}
@@ -342,7 +342,7 @@ footer .wordmark{font-size:1.8rem}
  .hero-foot,#sound:not(.compact){bottom:10px}
  .hero{padding-bottom:70px}
 }
-@media(max-width:760px),(max-width:950px) and (max-aspect-ratio:4/5){
+@media(max-width:760px),(max-width:1280px) and (max-aspect-ratio:4/5){
  .hunter{margin-bottom:0}
  .hero .label{margin-bottom:4px}
  .hero .roles{margin-top:8px}
@@ -454,7 +454,7 @@ figcaption{margin-top:14px;font-size:.72rem}
  .bar .wordmark img{display:none}
  .contact-button{padding:9px}#navigation{gap:10px}
 }
-@media(max-width:760px),(max-width:950px) and (max-aspect-ratio:4/5){
+@media(max-width:760px),(max-width:1280px) and (max-aspect-ratio:4/5){
  #navigation a{font-size:1.6rem;padding:12px 0}
  #quick{margin-left:auto;margin-right:12px}
  .contact-button{margin-left:0}
@@ -607,4 +607,38 @@ figcaption{margin-top:14px;font-size:.72rem}
  .stage{animation:none}
  .artifact{aspect-ratio:16/9}
  #about:focus-within,#skills:focus-within,#highlights:focus-within{opacity:1!important}
+}
+
+/* A phone in desktop-site mode often has a 980px layout viewport. */
+@media(min-width:761px) and (max-width:1280px) and (max-aspect-ratio:4/5){
+ html{font-size:clamp(17px,1.35svh,2.9vw)}
+ :root{--head:max(78px,4.4rem)}
+ #quick{display:none}
+ #launch{margin-left:auto;font-size:.85rem;margin-right:1rem}
+ .menu{width:2.8rem}
+ .menu i{width:1.6rem}
+ .chapter,.skills,.credentials,.logbook,#highlights{scroll-margin-top:calc(var(--head) + 1rem)}
+ .hero,.scene{--h-art:min(32svh,72vw);padding-bottom:5rem}
+ .hero .roles{font-size:1.28rem}
+ .actions{margin-top:1.45rem;gap:1rem}
+ .btn,.hero .btn{min-height:3rem;padding-inline:1.1rem;font-size:.92rem}
+ .socials .icon{width:1.45rem;height:1.45rem}
+ #orbit{max-width:min(74vw,27rem)}
+ #orbit button{padding:.4rem .6rem}
+ .numbers dd{font-size:2.6rem}
+ .rail article{flex-basis:58%}
+}
+@media(min-width:761px) and (max-height:510px){
+ .scene:not(.hero){min-height:100svh;padding:calc(var(--head) + 1rem) 0 4.5rem}
+ .contact{min-height:100svh;padding:calc(var(--head) + 10px) 0 95px}
+ .cinema .wings{width:min(54vw,65svh)}
+ .closing h2{font-size:min(8vw,12svh)}
+}
+/* Keep the sound toggle clear of the reading column. */
+@media(max-width:760px),(max-width:1280px) and (max-aspect-ratio:4/5){
+ #sound.compact{top:calc((min(var(--head),76px) - 40px)/2);left:calc(var(--gutter) + 3.9rem + 44px);bottom:auto;right:auto;background:transparent}
+ #header.dark #navigation{height:calc(100dvh - min(76px,var(--head)))}
+}
+@media(max-width:510px){
+ #sound.compact{left:calc(var(--gutter) + 3.9rem)}
 }
