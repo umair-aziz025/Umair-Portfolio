@@ -1,4 +1,7 @@
-# 🛡️ Umair Aziz — Portfolio
+<p align="center"><img src="assets/mark.svg" width="68" alt="Umair Aziz’s mechanical owl emblem"></p>
+<h1 align="center">Umair Aziz · Security & AI Portfolio</h1>
+
+<p align="center">Application security · Full-stack development · AI research</p>
 
 <p align="center">
   <img alt="HTML5" src="https://img.shields.io/badge/HTML5-Markup-E34F26?style=for-the-badge&logo=html5&logoColor=white" />
@@ -7,169 +10,157 @@
   <img alt="Canvas" src="https://img.shields.io/badge/Canvas-Animation-E8AC79?style=for-the-badge" />
   <img alt="Responsive" src="https://img.shields.io/badge/Design-Responsive-34d399?style=for-the-badge" />
   <img alt="Build" src="https://img.shields.io/badge/Build-Not_Required-64748b?style=for-the-badge" />
+  <img alt="Web Audio API" src="https://img.shields.io/badge/Web_Audio-Beat_Reactive-FF9138?style=for-the-badge" />
+  <a href="https://umair-portfolio-gamma-lyart.vercel.app/"><img alt="Live on Vercel" src="https://img.shields.io/badge/Vercel-Live-16191D?style=for-the-badge&logo=vercel" /></a>
 </p>
 
 <p align="center">
-  <a href="https://umair-aziz-security.umairaziz682.chatgpt.site/"><strong>Live Portfolio</strong></a> ·
-  <a href="https://github.com/umair-aziz025">GitHub</a> ·
-  <a href="https://www.linkedin.com/in/umairaziz001/">LinkedIn</a>
+  <a href="https://umair-portfolio-gamma-lyart.vercel.app/"><strong>Open portfolio</strong></a> ·
+  <a href="Umair-Aziz-CV.pdf">One-page CV</a> ·
+  <a href="https://ctf-writeups-webb.vercel.app/">CTF write-ups</a> ·
+  <a href="https://www.linkedin.com/in/umairaziz001/">LinkedIn</a> ·
+  <a href="https://github.com/umair-aziz025">GitHub</a>
 </p>
 
-**A cinematic personal portfolio exploring application security, AI security, cybersecurity research and hands-on engineering.**
+The mechanical owl opens a tour of my security projects, published computer vision research and competition results. Scroll forward or backward to move between scenes, or jump directly to a section with the command palette.
 
-The website brings together security projects, research, competition achievements and technical expertise in a scroll-driven experience built without a frontend framework.
+**Try it in 30 seconds.** Hover over the owl or tap it to change the colour palette. Turn on sound, watch the owl’s eyes respond to the bass, then scroll into RAGShield and open its case study.
 
-## 🎯 Project Overview
-
-The portfolio combines professional storytelling with interactive visual media. Its static architecture keeps the website straightforward to host and maintain while JavaScript coordinates scene transitions, animated artwork and interface controls.
-
-## ✨ Features
-
-- 🎬 **Cinematic storytelling:** Scroll-driven scenes and animated media transitions.
-- 🎨 **Visual identity:** Charcoal palette, warm accents and handwritten signature typography in the repository version.
-- 🧭 **Navigation:** Section links and responsive mobile navigation.
-- 📂 **Project index:** Interactive project browsing and filtering.
-- 🔬 **Research showcase:** Applied computer vision and safety compliance research.
-- 🏆 **Competition highlights:** Hackathons and cybersecurity challenges.
-- 🛠️ **Skills explorer:** Expandable technical skills sections.
-- 🔊 **Sound controls:** Optional audio interaction.
-- ♿ **Accessibility:** Keyboard navigation, focus indicators and reduced-motion support.
-- 📦 **Static delivery:** No package installation or compilation required.
-
-## 🚀 Featured Projects
-
-| Project | Description | Technologies |
-| --- | --- | --- |
-| 🛡️ [RAGShield](https://github.com/umair-aziz025/RAGShield) | LLM and RAG security testing, adversarial prompts and risk reporting | React, TypeScript, Vite |
-| 🔗 Pentest Audit Trail | Tamper-evident penetration testing evidence and audit records | Ethereum, IPFS, SQLite |
-| 🎣 PhishGuard Learn | Phishing awareness and security education | React, TypeScript, Node.js |
-| 👁️ Safety Compliance Detection | Real-time PPE detection and auditable workplace safety monitoring | Python, YOLOv8l, Flask |
-
-## 🔬 Research & Achievements
-
-The portfolio presents safety compliance detection research alongside practical cybersecurity and AI competition experience, including the NYLP AI Hackathon, ZeroTrace CTF and OffSec Gauntlet challenges.
-
-## 🏗️ Architecture Overview
+## 🎬 Portfolio walkthrough
 
 ```mermaid
 flowchart TD
-  A[Browser] --> B[index.html]
-  B --> C[styles.css]
-  B --> D[motion.js]
-  B --> E[site.js]
-  C --> F[Theme and responsive layouts]
-  D --> G[Scroll-driven scenes]
-  D --> H[Canvas effects and media]
-  E --> I[Navigation and project index]
-  E --> J[Interface and sound controls]
-  K[assets and reels] --> H
-  K --> B
-  F --> L[Portfolio experience]
-  G --> L
-  H --> L
-  I --> L
-  J --> L
+  A[Mechanical owl and signature] --> B[Security projects]
+  B --> C[Research and published paper]
+  B --> D[Case studies and project index]
+  D --> C
+  C --> E[About and academic results]
+  E --> F[Skills and interactive reactor]
+  F --> G[Highlights and credentials]
+  G --> H[CTF write-ups]
+  H --> I[Owl flight and contact]
+  I -->|Back to top| A
 ```
 
-## 🔁 User Experience Workflow
+## 🦉 Controls and interactions
+
+| Action | What happens |
+| --- | --- |
+| Hover over the owl | Preview the colours. Click to keep a colour and click again to return to amber. |
+| Tap the owl | Cycle through amber, ice blue, violet, rose and mint. |
+| Hover over text or tap it | Play a short glitch on the heading, paragraph, button or footer label. Swiping still scrolls. |
+| Select **Home**, the signature logo or **Back to top** | Replay the intro when the hero reaches the top. Scrolling down and back into the resting owl also triggers a replay. |
+| Stay on the hero | The owl replays after 15 seconds at rest. Hidden tabs, open menus and dialogs reset the timer. |
+| Refresh | Restart at the hero. Opening a direct link such as [Skills](https://umair-portfolio-gamma-lyart.vercel.app/#skills) still takes you to that section. |
+| Press **Ctrl + K** or **⌘ + K** | Search for sections, case studies and actions. |
+| Press the backtick key <kbd>&#96;</kbd> or select **Terminal** | Open the local portfolio terminal. Try `help`, `whoami`, `ls`, `owl` or `flag`. |
+| Select a skill or achievement | See related project work or open a detailed award view. |
+| Press **Esc** | Dismiss the active dialog or mobile menu. |
+
+## 🎧 Soundtrack and reactive effects
+
+**[ToFik DJ — Abrakadabra](https://www.youtube.com/watch?v=hIZaKWYMHlQ)** plays through the sound control. The site starts silent and requests the MP3 only after a visitor enables sound.
+
+- The track fades in, loops and resumes from the paused position. It softens during the final owl flight.
+- Seven visualiser bars show frequency levels. Bass peaks brighten the owl’s eyes and the reactor, send embers outward and gently pulse the artwork.
+- Mechanical sounds accompany scene changes. They bypass the music analyser so they cannot trigger a false beat.
+- Reduced motion keeps music available while disabling the beat-driven animation.
 
 ```mermaid
 flowchart LR
-  A[Open portfolio] --> B[Hero and introduction]
-  B --> C[Scroll through projects]
-  C --> D[Research showcase]
-  D --> E[Competition highlights]
-  E --> F[Explore skills]
-  F --> G[Contact]
-  C --> H[Project index]
-  H --> C
+  A[Sound enabled] --> B[Looping MP3]
+  B --> C[Web Audio analyser]
+  C --> D[Music volume]
+  D --> E[Master volume]
+  F[Mechanical effects] --> E
+  E --> G[Audio output]
+  C --> H[Frequency bars and bass detection]
+  H --> I[Owl, reactor and embers]
 ```
 
-## 🧰 Technology Stack
+The soundtrack is credited to ToFik DJ. If you fork this portfolio, replace the audio with a track you have permission to publish. Update the file path, accessible label and track credit in [index.html](index.html) and [site.js](site.js).
 
-| Layer | Technology | Purpose |
+## 🛡️ Featured projects
+
+| Project | What it does | Technologies |
 | --- | --- | --- |
-| Structure | HTML5 | Semantic sections and content |
-| Presentation | CSS3 | Theme, layout and responsive styling |
-| Interaction | Vanilla JavaScript | Navigation and interface state |
-| Animation | Canvas and JavaScript | Cinematic scene rendering |
-| Media | Local assets and reels | Visual storytelling |
-| Typography | Local fonts and Google Fonts | Body and signature typography |
+| [RAGShield](https://github.com/umair-aziz025/RAGShield) | Tests retrieval pipelines for prompt injection and data exposure. | React, TypeScript, Vite |
+| [Pentest Audit Trail](https://github.com/umair-aziz025/pentest-audit-trail) | Lets reviewers verify exported evidence against signed records. | Ethereum, IPFS, SQLite |
+| [PhishGuard Learn](https://github.com/umair-aziz025/phishguard-learn) | Teaches phishing recognition through interactive lessons. | React, TypeScript, Node.js |
+| [Safety Compliance Detection](https://umair-portfolio-gamma-lyart.vercel.app/#research) | Tracks workers and matches protective equipment to each individual. | Python, YOLOv8l, Flask, PostgreSQL |
+| [Dukaan Saathi](https://github.com/umair-aziz025/dukaan-saathi) | Supports multilingual orders and inventory updates for local shops. | React Native, Firebase, voice recognition |
 
-## 📁 Repository Structure
+## 🔬 Research and recognition
 
-```text
-Umair-Portfolio/
-├── index.html       # Page structure and content
-├── styles.css       # Theme and responsive design
-├── motion.js        # Scene animation and rendering
-├── site.js          # Interface interactions
-├── assets/          # Artwork, fonts and supporting media
-├── reels/           # Animation media
-├── README.txt       # Original local launch instructions
-└── README.md        # Project documentation
-```
+**[An Auditable Real-Time Safety Compliance Detection System using YOLOv8l and Web Integration](https://academia.edu.pk/index.php/Journals/article/view/2462)**
 
-## ⚡ Quick Start
+My first-author paper combines equipment detection, worker tracking and a dashboard for reviewing safety records. The model achieved **0.928 mAP@0.5** and a **peak F1 of 0.94**.
 
-### 1. Clone the repository
+- [About](https://umair-portfolio-gamma-lyart.vercel.app/#about) covers my transition from pre-medical studies to IT, my university gold medal and my rank of 1st among 101 students.
+- [Highlights](https://umair-portfolio-gamma-lyart.vercel.app/#highlights) includes the NYLP AI Hackathon, ZeroTrace CTF, OffSec competitions and professional credentials.
+- [Field notes](https://umair-portfolio-gamma-lyart.vercel.app/#writeups) links to my CTF archive covering cryptography, forensics, reverse engineering and web security.
+
+## ⚙️ How the 11 animations work
+
+| Media | Role | Controller |
+| --- | --- | --- |
+| Six WebP sprite sequences in `reels/` | Owl intro, four project and research transitions, final flight | [motion.js](motion.js) |
+| `media/07.mp4` and `08.mp4` | Research to feather to academic medal | [studio.js](studio.js) |
+| `media/09.mp4` | Medal to skills reactor | [studio.js](studio.js) |
+| `media/10.mp4` | Reactor to trophy | [studio.js](studio.js) |
+| `media/11.mp4` | Trophy to owl, followed by the flight and the static contact artwork | [studio.js](studio.js) and [motion.js](motion.js) |
+
+Scroll position determines the transition frames in both directions. A bounded sprite cache limits image decoding during fast scrolling. The video controller loads nearby clips and releases distant ones. Reduced-motion preferences switch off the cinematic playback and keep the content accessible.
+
+## 📁 Repository guide
+
+| Path | Responsibility |
+| --- | --- |
+| [index.html](index.html) | Page sections, project links, media references and dialogs |
+| [styles.css](styles.css) | Responsive layouts, theme colours, signature lettering and glitch animations |
+| [motion.js](motion.js) | Canvas rendering, owl playback, scroll transitions and particles |
+| [studio.js](studio.js) | Video timing, themes, command palette, terminal, GitHub statistics, skills and achievements |
+| [site.js](site.js) | Navigation, project filters, audio playback, frequency analysis and mechanical sounds |
+| [assets/](assets/) | Artwork and local Manrope, Inter, IBM Plex Mono and Mrs Saint Delafield fonts |
+| [reels/](reels/) | WebP sprite sheets |
+| [media/](media/) | MP4 clips, WebP posters and the MP3 soundtrack |
+| [Umair-Aziz-CV.pdf](Umair-Aziz-CV.pdf) | One-page résumé behind **Download CV** |
+
+## ⚡ Run locally
+
+The site uses HTML, CSS and vanilla JavaScript. It requires no package installation or build step.
 
 ```bash
 git clone https://github.com/umair-aziz025/Umair-Portfolio.git
 cd Umair-Portfolio
-```
-
-### 2. Start a local server
-
-```bash
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-On Windows, use `py` instead of `python` if necessary.
+Open [127.0.0.1:8000](http://127.0.0.1:8000/). On Windows, use `py` if `python` is unavailable. Serve the repository root over HTTP so the browser can load local audio, fonts and animation assets consistently.
 
-### 3. Open the portfolio
-
-Visit [http://localhost:8000](http://localhost:8000). Alternatively, open `index.html` directly in a modern browser.
-
-## 🚦 Development & Deployment Workflow
+## 🚀 Deployment workflow
 
 ```mermaid
 flowchart LR
-  A[Edit source files] --> B[Run local server]
-  B --> C[Test layout and animations]
-  C --> D[Commit changes]
-  D --> E[Push to GitHub]
-  E --> F[Update static hosting]
-  F --> G[Verify live website]
+  A[Edit and test locally] --> B[Push to main]
+  B --> C[Vercel builds deployment]
+  C --> D[Check production URL]
+  D --> E[Verify media and controls]
 ```
 
-Keep the directory structure intact when deploying. The ChatGPT Sites deployment is maintained separately from the GitHub repository; pushing changes does not guarantee automatic publication.
+The GitHub repository is connected to [Vercel production](https://umair-portfolio-gamma-lyart.vercel.app/). Keep the repository root as the publishing directory. When changing a versioned stylesheet or script, update its query string in `index.html` so visitors load the latest version.
 
-## 🧪 Testing Checklist
+## 🧪 Release checklist
 
-- [ ] Verify desktop and mobile layouts.
-- [ ] Scroll forward and backward through all animated scenes.
-- [ ] Check artwork proportions and colour consistency.
-- [ ] Test navigation, project filters and sound controls.
-- [ ] Verify keyboard navigation and reduced-motion behaviour.
-- [ ] Check external links and live deployment after publishing.
+- [ ] Test a desktop browser, a phone in portrait and landscape, and a phone requesting the desktop site.
+- [ ] Scroll through all 11 animations in both directions. Check for duplicate artwork, clipped text and visible video edges.
+- [ ] Check Home, Back to top, the idle replay and the final static owl.
+- [ ] Confirm the MP3 stays unloaded until sound is enabled. Test pause, resume, looping and the visualiser.
+- [ ] Try all five themes, touch gestures, keyboard navigation and reduced motion.
+- [ ] Verify the project filters, case studies, publication link and CV download on the production URL.
 
-## 🗺️ Roadmap
+## 🤝 Contact
 
-Potential future improvements include media loading optimisation, additional project case studies, automated browser checks and deployment verification. These are proposed enhancements, not existing features.
+**Umair Aziz** · Mirpur, Azad Jammu & Kashmir, Pakistan
 
-## 👨‍💻 Author
-
-**Umair Aziz** — Application security practitioner and AI researcher based in Mirpur, Azad Jammu & Kashmir, Pakistan.
-
-- 🌐 [Portfolio](https://umair-aziz-security.umairaziz682.chatgpt.site/)
-- 💻 [GitHub](https://github.com/umair-aziz025)
-- 💼 [LinkedIn](https://www.linkedin.com/in/umairaziz001/)
-
-## 🤝 Contact & Collaboration
-
-Open to professional inquiries, cybersecurity projects and research collaboration. Use the portfolio contact section to get in touch.
-
----
-
-<p align="center">Designed and developed by <strong>Umair Aziz</strong>.</p>
+For application security work, AI research or collaboration, [connect on LinkedIn](https://www.linkedin.com/in/umairaziz001/) or [visit the portfolio](https://umair-portfolio-gamma-lyart.vercel.app/#contact).
