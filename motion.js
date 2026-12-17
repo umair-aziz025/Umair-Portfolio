@@ -138,9 +138,9 @@
     const stop=flightStop;
     return clamp((scroll-handoff)/Math.max(1,stop-handoff));
   }
-  // Replay the same reel only on explicit Home navigation. Let the browser
-  // finish its anchor scroll before starting the intro clock.
-  let replayUntil=0;
+  // Home links wait for the top. A manual return can start sooner, once
+  // the owl is back in its resting pose and the shield reel has ended.
+  let replayUntil=0,low=scrollY,peak=scrollY,armed=false;
   function requestIntro(){
     if(!reduced.matches)replayUntil=performance.now()+5000;
   }
@@ -153,19 +153,29 @@
   });
   window.addEventListener('portfolio:home',requestIntro);
   window.addEventListener('scrollend',()=>{if(scrollY>1)replayUntil=0});
-  reduced.addEventListener('change',()=>{replayUntil=0;opening=false});
+  reduced.addEventListener('change',()=>{
+    replayUntil=0;opening=false;armed=false;low=peak=scrollY;
+  });
   function movie(ms,scroll,poses){
-    if(replayUntil){
-      if(ms>replayUntil)replayUntil=0;
-      else if(scroll<=1){
-        replayUntil=0;
-        opening=true;
-        openingRequested=null;
-        start=0;
-      }else if(scroll<h)sheet(0,0);
-    }
+    const y=Math.max(0,scroll);
+    const restingEnd=layout[0].end+.06*(layout[1].top-layout[0].end);
+    // Require a distinct downward excursion and upward turn. Ignore wheel
+    // jitter and elastic overscroll, and rearm only after another descent.
+    low=Math.min(low,y);
+    if(y-low>=24){armed=true;opening=false}
+    peak=armed?Math.max(peak,y):y;
+    if(ms>replayUntil)replayUntil=0;
+    const returning=armed && peak-y>=16 && y<=restingEnd && poses[0].y>0;
+    if(replayUntil ? y<=1 : returning){
+      replayUntil=0;
+      low=peak=y;
+      armed=false;
+      opening=true;
+      openingRequested=null;
+      start=0;
+    }else if(replayUntil && y<h)sheet(0,0);
     film.style.opacity=0;
-    if(scroll>12)opening=false;
+    if(y>restingEnd)opening=false;
     if(opening){
       openingRequested ??= ms;
       const first=sheet(0,0);
