@@ -642,3 +642,34 @@ figcaption{margin-top:14px;font-size:.72rem}
 @media(max-width:510px){
  #sound.compact{left:calc(var(--gutter) + 3.9rem)}
 }
+
+/* Typeset lead, then the same hand as the masthead. */
+main .ink{
+ display:inline-block;white-space:nowrap;color:var(--gold);
+ font:400 1.37em/.83 var(--signature);letter-spacing:0;
+ vertical-align:baseline;transform:rotate(-3deg);transform-origin:left center
+}
+#projects-label{white-space:nowrap}
+#projects-label .ink{margin-left:.11em}
+#audit-label .ink{margin-top:.32em}
+.bio h2 .ink{margin-top:.22em}
+#phishguard-label .ink{margin-top:.1em}
+#research-title .ink,#wins-title .ink{margin-top:.08em}
+#research-title .ink,#wins-title .ink{font-size:1.48em}
+.credentials .ink{font-size:1.5em}
+@media(prefers-reduced-motion:no-preference){
+ .signing{animation:signalLock .38s steps(1,end)}
+ .signing .ink{animation:inkStroke .78s .12s cubic-bezier(.35,.06,.23,1) backwards}
+ @keyframes signalLock{
+  0%{transform:translate(-.04em,.08em);clip-path:inset(0 0 46% -10%);text-shadow:.08em 0 var(--warm)}
+  14%{transform:translateX(.06em) skewX(-3deg);clip-path:inset(14% -10% 0 -10%);text-shadow:-.07em 0 var(--gold)}
+  29%{transform:translateX(-.02em);clip-path:none;text-shadow:.04em 0 var(--warm)}
+  45%{transform:none;text-shadow:none}
+  60%{transform:translateX(.023em);text-shadow:-.035em 0 var(--warm)}
+  74%,100%{transform:none;text-shadow:none}
+ }
+ @keyframes inkStroke{
+  from{clip-path:inset(-55% 120% -60% -20%);text-shadow:0 0 .18em var(--warm)}
+  to{clip-path:inset(-55% -35% -60% -20%);text-shadow:0 0 0 transparent}
+ }
+}

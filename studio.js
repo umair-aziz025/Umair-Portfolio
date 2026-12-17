@@ -68,6 +68,35 @@
   };
   a.onpointerleave=()=>a.style.translate='';
  });
+ // A title can be inside the viewport during a movie while its parent is
+ // still transparent. Start the lettering only when the text is readable.
+ const waiting=new Set();
+ let titleFrame=0;
+ function revealTitles(){
+  titleFrame=0;
+  for(const title of waiting){
+   const layer=title.closest('.copy,#about,#skills,#highlights');
+   if(layer && layer.style.opacity!=='' && Number(layer.style.opacity)<.55)continue;
+   waiting.delete(title);
+   if(!reduced.matches)title.classList.add('signing');
+  }
+ }
+ function scheduleTitles(){
+  if(waiting.size&&!titleFrame)titleFrame=requestAnimationFrame(revealTitles);
+ }
+ const titles=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(isIntersecting)waiting.add(target);
+   else{
+    waiting.delete(target);
+    target.classList.remove('signing');
+   }
+  }
+  scheduleTitles();
+ },{rootMargin:'-8% 0px -8% 0px'});
+ all('main .ink').forEach(span=>titles.observe(span.parentElement));
+ window.addEventListener('scroll',scheduleTitles,{passive:true});
+ window.addEventListener('resize',scheduleTitles);
  const seen=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
   if(!isIntersecting)return;
   seen.unobserve(target);
@@ -89,7 +118,7 @@
   target.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],
    {duration:760,easing:'cubic-bezier(.19,1,.22,1)',delay:target.matches('p+p')?90:0,fill:'backwards'});
  }),{threshold:.14});
- all('.bio h2,.bio p,.numbers,#stats,.record-intro h2,.honors a').forEach(a=>seen.observe(a));
+ all('.bio p,.numbers,#stats,.honors a').forEach(a=>seen.observe(a));
  async function loadStats(){
   try{
    const res=await fetch('https://api.github.com/users/umair-aziz025',{credentials:'omit'});
