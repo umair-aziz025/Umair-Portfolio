@@ -74,6 +74,8 @@
   canvas.before(film);
   const screen=film.getContext('2d');
   const contact=document.querySelector('#contact');
+  const finale=document.querySelector('[data-shots="11"] .stage');
+  let handoff=0,finalHeight=0;
   const tiles=new Map();
   let opening=scrollY<5 && !location.hash && !reduced.matches;
   let lastScene=-1, drawnReel=-1;
@@ -90,7 +92,10 @@
       entry={img,ready:false};
       img.decoding='async';
       img.src='reels/'+key+'.webp';
-      img.decode().then(()=>entry.ready=true).catch(()=>entry.failed=true);
+      img.decode().then(()=>entry.ready=true).catch(()=>{
+        entry.failed=true;
+        setTimeout(()=>{if(tiles.get(key)===entry)tiles.delete(key)},5000);
+      });
     }
     tiles.delete(key);
     tiles.set(key,entry);
@@ -175,13 +180,18 @@
       }
       break;
     }
-    wings.style.visibility='visible';
-    const end=(scroll-contactTop)/h;
-    if(end> -2.25 && end<0){
-      const t=clamp((end+1.65)/1.6);
-      if(!show(5,t,w/2,h*(.54+.55*(1-range(0,.26,t))-.31*range(.60,1,t)),Math.min(w*1.03,h*1.65),range(0,.18,t)*(1-range(.76,1,t)))){
-        wings.style.visibility='visible';
-      }else wings.style.visibility=t>.85?'visible':'hidden';
+    // Anchor the last frame of the vault movie to the opening pose of the flight.
+    const travel=scroll-handoff;
+    if(travel< -h && finale.style.transform){finale.style.transform="";finale.style.opacity=""}
+    if(travel> -h && travel<contactTop-handoff+h){
+      const t=clamp(travel/Math.max(1,contactTop-handoff-.06*h));
+      const lift=range(.45,.91,t);
+      const width=mix(Math.min(w,finalHeight*1.65),Math.min(w*1.05,h*1.58),range(.1,.46,t));
+      const blend=range(0,.095,t);
+      const ready=t>0 && t<1 && show(5,t,w/2,finalHeight*.5-h*.24*lift,width,blend*(1-range(.82,1,t)));
+      finale.style.transform='translateY('+Math.max(0,Math.min(travel,h))+'px)';
+      finale.style.opacity=1-(ready?blend:range(.16,.42,t));
+      wings.style.visibility=ready || t>=1 && drawnReel===5?'hidden':'visible';
     }
     return -1;
   }
@@ -199,8 +209,11 @@
       return {x:r.left+r.width/2,y:r.top+r.height/2+sy,top,focus,w:r.width,h:r.height,base:rect.height};
     });
     contactTop=contact.getBoundingClientRect().top+sy;
+    finalHeight=finale.offsetHeight;
+    handoff=finale.parentNode.getBoundingClientRect().bottom+sy-finalHeight;
     flightTop=wings.getBoundingClientRect().top+sy;
     if (reduced.matches){
+      ctx.clearRect(0,0,w,h);finale.style.cssText='';wings.style.visibility='';
       cancelAnimationFrame(frame);frame=0;
       return;
     }
@@ -219,6 +232,11 @@
         const dx=x-(mouseX+.5)*w,dy=y-(mouseY+.5)*h;
         const push=Math.max(0,1-Math.hypot(dx,dy)/155)**2;
         x+=dx*push*1.65;y+=dy*push*1.65;
+      }
+      if(i<9 && scroll>layout[4].focus){
+        const near=1+s.z*2.8;
+        ctx.globalAlpha=.11+.10*sin(j);
+        ctx.drawImage(glow,x-9*near,y-9*near,18*near,18*near);
       }
       const k=small ? .65 : (x<w*.43 && scroll<h*.55 ? .46 : 1);
       const size=(.65+s.z*2.3)*(small?.8:1);
@@ -317,7 +335,7 @@
     if(reduced.matches || document.hidden) return;
     frame=requestAnimationFrame(draw);
     const scroll=window.scrollY,t=ms*.001;
-    if(scroll===lastY && ms-previous<31)return;
+    if(scroll===lastY && ms-previous<(scroll>layout[4].focus+h && scroll<handoff-h?46:31))return;
     previous=ms;lastY=scroll;
     mouseX+=(xAim-mouseX)*.07;mouseY+=(yAim-mouseY)*.07;
     ctx.clearRect(0,0,w,h);
@@ -356,7 +374,8 @@
     }
     const active=movie(ms,scroll,poses);
     if(opening && start && ms-start>2150)sheet(1,0);
-    if(scroll>contactTop-h*2.6 && scroll<contactTop-h*2.25)sheet(5,0);
+    if(scroll>handoff-h*1.2 && scroll<=handoff){sheet(5,0);sheet(5,1)}
+    if(scroll>contactTop && scroll<contactTop+h*.6){sheet(5,9);sheet(5,8)}
     if(active!==lastScene){
       if(active>=0)window.dispatchEvent(new CustomEvent('scenechange',{detail:active}));
       lastScene=active;

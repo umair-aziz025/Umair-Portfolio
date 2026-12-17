@@ -93,6 +93,23 @@
       requestAnimationFrame(sample)
     }
     ctx.onstatechange=()=>{if(ctx.state==='running')sample()};
+    // Short paired metallic transients over a damped servo sweep.
+    let lastLatch=-1;
+    window.addEventListener('latch',({detail})=>{
+      const timestamp=ctx.currentTime;
+      if(!playing||ctx.state!=='running'||timestamp-lastLatch<.26)return;
+      lastLatch=timestamp;
+      const base=detail?170:122;
+      for(const [offset,hz,length,level] of [[0,base,.19,.093],[.028,1040,.052,.04],[.083,1760,.074,.033],[.087,2530,.051,.014]]){
+        const osc=ctx.createOscillator(),env=ctx.createGain(),at=timestamp+offset;
+        osc.type=offset?'sine':'triangle';
+        osc.frequency.setValueAtTime(hz,at);
+        osc.frequency.exponentialRampToValueAtTime(hz*(offset?.82:.39),at+length);
+        env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(level,at+.004);
+        env.gain.exponentialRampToValueAtTime(.0001,at+length);
+        osc.connect(env).connect(master);osc.start(at);osc.stop(at+length);
+      }
+    });
     let lastTone=0;
     window.addEventListener('scenechange',({detail})=>{
       if(!playing||ctx.currentTime-lastTone<.42)return;

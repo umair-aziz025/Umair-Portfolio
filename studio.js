@@ -88,16 +88,23 @@
   seen.unobserve(target);
   if(target.id==='stats'){loadStats();return}
   if(reduced.matches)return;
-  if(target.dataset.count==='1')return;
-  const n=target.dataset.count,decimals=n.includes('.')?2:0,start=performance.now();
-  function tick(now){
-   let t=Math.min(1,Math.max(0,(now-start)/1250));
-   target.firstChild.nodeValue=(+n*(1-(1-t)**3)).toFixed(decimals);
-   if(t<1)requestAnimationFrame(tick)
+  if(target.classList.contains('numbers')){
+   const stats=all('[data-count]'),start=performance.now();
+   const tick=now=>{
+    const t=reduced.matches?1:Math.min(1,(now-start)/1050);
+    stats.forEach(el=>{
+     const raw=el.dataset.count;
+     if(raw==='1')return;
+     el.firstChild.nodeValue=(Number(raw)*(1-(1-t)**3)).toFixed(raw.includes('.')?2:0);
+    });
+    if(t<1)requestAnimationFrame(tick)
+   };
+   requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick)
- }));
- all('[data-count],#stats').forEach(a=>seen.observe(a));
+  target.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],
+   {duration:760,easing:'cubic-bezier(.19,1,.22,1)',delay:target.matches('p+p')?90:0,fill:'backwards'});
+ }),{threshold:.14});
+ all('.bio h2,.bio p,.numbers,#stats,.record-intro h2,.honors a').forEach(a=>seen.observe(a));
  async function loadStats(){
   try{
    const res=await fetch('https://api.github.com/users/umair-aziz025',{credentials:'omit'});
@@ -107,6 +114,44 @@
   }catch{/* The profile link remains available offline. */}
  }
  all('.railnav button').forEach((b,i)=>b.onclick=()=>$('.rail').scrollBy({left:(i?1:-1)*($('.rail article').offsetWidth+16),behavior:reduced.matches?'instant':'smooth'}));
+ // Keep the credential names and evidence links in the page as the source of truth.
+ const award=$('#award'),entries=all('.rail article'),control=all('.awardControls button');
+ const insignia=['book','chat','code','terminal','trophy','grid','layers','terminal','code','document'];
+ const destinations=['#about','#research','.honors a:first-child','.honors a:nth-child(3)','.honors a:nth-child(4)'];
+ const topics=['Academic distinction','Conference presentation','AI hackathon','Security competition','Security competition','Professional certificate','Professional specialization','Threat hunting and incident response','Cybersecurity analysis','Digital investigation'];
+ let selected=0;
+ function emblem(i){
+  return '<div class="seal" aria-hidden="true"><svg class="icon"><use href="#i-'+insignia[i]+'"/></svg></div>'
+ }
+ function preview(i){
+  selected=(i+entries.length)%entries.length;
+  const source=entries[selected],panel=$('#awardBody');
+  panel.innerHTML=emblem(selected)+'<small>'+source.querySelector('small').textContent+'</small><h2 id="awardName">'+source.dataset.name+'</h2><p>'+(source.querySelector('span')?.textContent||topics[selected])+'</p>';
+  if(destinations[selected]){
+   const ref=$(destinations[selected]),link=document.createElement('a');
+   link.href=ref.href||destinations[selected];
+   link.textContent=['View biography','View research'][selected]||'View event on LinkedIn ↗';
+   if(ref.href){link.target='_blank';link.rel='noopener noreferrer'}
+   link.onclick=()=>award.close();panel.append(link);
+  }
+  $('.awardControls output').textContent=(selected+1)+' / '+entries.length;
+  if(!award.open)award.showModal();
+  if(!reduced.matches)panel.animate([{opacity:.25,transform:'scale(.74)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});
+  window.dispatchEvent(new CustomEvent('latch',{detail:1}));
+ }
+ entries.forEach((entry,i)=>{
+  entry.dataset.name=entry.querySelector('small').nextSibling.textContent;
+  const button=document.createElement('button');button.setAttribute('aria-haspopup','dialog');
+  button.setAttribute('aria-label','View '+entry.dataset.name);
+  button.innerHTML=emblem(i);button.append(...entry.childNodes);entry.append(button);
+  button.onclick=()=>preview(i)
+ });
+ control.forEach((b,i)=>b.onclick=()=>preview(selected+(i?1:-1)));
+ award.addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();preview(selected+(e.key==='ArrowLeft'?-1:1))}
+ });
+ award.addEventListener('click',e=>{if(e.target===award&&!award.matches(':hover'))award.close()});
+
  const stories={
   projects:['RAGShield','rag','RAGShield dashboard','A language model can mistake instructions in a retrieved document for instructions from the user. How can a developer spot that before release?','I separated the system prompt, retrieved context and model response so a reviewer can see where a suspicious instruction first appeared.','Documents & prompts','Local scanner','Risk report','The same warning can have different consequences depending on the tools an AI application can use. The console keeps evidence next to the risk category for human review.','The library includes 22 test prompts, OWASP LLM mappings and Markdown reports. The local scanner flags patterns that warrant review.'],
   audit:['Pentest Audit Trail','audit','V2 repository documentation and workflow','A reviewer needs to know whether a file changed between a security assessment and the final report.','I separated the encrypted evidence from the permissions and signed records that describe it.','Encrypted files','IPFS + signed manifest','Export verification','Access can change during an engagement. The prototype uses wallet authentication and per-engagement permissions on Ethereum, with SQLite for persistent records.','Reviewers can verify closed exports independently using the manifest. This is a research prototype.'],
@@ -197,12 +242,14 @@
  // Rotate actual 3D coordinates, then project them onto accessible HTML buttons.
  const nodes=[['Python','YOLOv8l worker tracking','research'],['React','RAGShield interface','projects'],['IPFS','Encrypted evidence storage','audit'],['Node.js','Phishing awareness lessons','phishguard'],['Flask','Safety monitoring dashboard','research'],['Ethereum','Evidence permissions','audit'],['TypeScript','LLM risk reports','projects'],['SQLite','Audit records','audit'],['YOLOv8l','PPE detection','research'],['Burp Suite','Web security write-ups','writeups'],['Vite','RAGShield development','projects'],['PostgreSQL','Safety session logs','research']];
  const orbit=$('#orbit'),canvas=orbit.querySelector('canvas'),ctx=canvas.getContext('2d');
+ const projects={research:'Safety Compliance Detection',projects:'RAGShield',audit:'Pentest Audit Trail',phishguard:'PhishGuard',writeups:'CTF field notes'};
+ const uses=['Tracks workers across video frames to connect detections to a person.','Displays scan findings alongside the retrieved text that triggered them.','Stores encrypted evidence separately from its verification record.','Delivers phishing simulations and the lessons that follow.','Serves the monitoring dashboard and session results.','Records evidence permissions and verification events.','Structures LLM test results for the reporting interface.','Keeps audit records available for review.','Detects protective equipment in video frames.','Inspect HTTP requests and responses while tracing web challenges.','Builds the scanner’s front end.','Stores safety events for each monitoring session.'];
  let angle=0,visible=false,frame,previous=0;
  const buttons=nodes.map(([name,desc,link],i)=>{
   const b=document.createElement('button');b.textContent=name;
   function display(){
    for(const a of orbit.querySelectorAll('button'))a.setAttribute('aria-pressed',String(a===b));
-   $('#skilldetail').innerHTML=`<small>Selected tool</small><h3>${name}</h3><a href="#${link}">${desc} ↗</a>`
+   $('#skilldetail').innerHTML=`<small>${desc}</small><h3>${name}</h3><p>${uses[i]}</p><a href="#${link}">${projects[link]} ↗</a>`
   }
   b.onpointerenter=b.onfocus=b.onclick=display;orbit.append(b);if(!i)display();return b
  });
@@ -214,8 +261,8 @@
   previous=now;
   const sizes=buttons.map(b=>[b.offsetWidth,b.offsetHeight]);
   const pts=buttons.map((b,i)=>{
-   const a=i*Math.PI/6+angle,z=Math.sin(a);
-   const x=w*(.5+.416*Math.cos(a)),v=h*(.5+.43*z);
+   const a=i*Math.PI/6+angle,z=Math.sin(a),radius=i%2?.355:.435;
+   const x=w*(.5+radius*Math.cos(a)),v=h*(.5+radius*z);
    return [x,v,z]
   });
   // Separate labels in screen space when near and far points cross.
@@ -238,10 +285,21 @@
    b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${.9+.13*z})`;
    b.style.zIndex=Math.round(10+z*9);b.style.opacity=.8+z*.2;
   });
-  ctx.strokeStyle='#ffb16e47';ctx.lineWidth=.85;
-  ctx.beginPath();ctx.ellipse(w/2,h/2,w*.416,h*.43,0,0,2*Math.PI);ctx.stroke();
   const active=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
-  if(active>=0){ctx.strokeStyle='#ffb16ea0';ctx.beginPath();ctx.moveTo(w/2,h/2);ctx.lineTo(pts[active][0],pts[active][1]);ctx.stroke()}
+  for(const [i,r] of [.435,.355,.28].entries()){
+   ctx.beginPath();ctx.ellipse(w/2,h/2,w*r,h*r,0,0,2*Math.PI);
+   ctx.strokeStyle=i===active%2?'#ffb16eb5':'#ffb16e4a';ctx.lineWidth=.9;ctx.stroke();
+   ctx.beginPath();ctx.ellipse(w/2,h/2,w*r,h*r,0,angle*3+i*2,angle*3+i*2+.22);
+   ctx.strokeStyle='#ffcd98';ctx.lineWidth=2;ctx.stroke()
+  }
+  if(active>=0){
+   const [x,y]=pts[active],a=Math.atan2(y-h/2,x-w/2);
+   const sx=w*(.5+.18*Math.cos(a)),sy=h*(.5+.18*Math.sin(a));
+   ctx.save();ctx.shadowColor='#ff8c32';ctx.shadowBlur=9;ctx.strokeStyle='#ffca8c';ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y);ctx.stroke();
+   const t=(now%1450)/1450;
+   ctx.beginPath();ctx.arc(sx+(x-sx)*t,sy+(y-sy)*t,2.4,0,Math.PI*2);ctx.fillStyle='#fff1ce';ctx.fill();ctx.restore()
+  }
  }
  function spin(t){if(!visible)return;if(t-previous>=33)draw(t);if(!reduced.matches)frame=requestAnimationFrame(spin)}
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible){draw();frame=requestAnimationFrame(spin)}}).observe(orbit);
@@ -256,26 +314,42 @@
  const groups=[...document.querySelectorAll('.sequence')].map(el=>{
   const stage=el.firstElementChild;
   const clips=[...el.querySelectorAll('video')].map(video=>{
-   let target=0;
+   let target=0,watchdog,retried=false;
    function seek(){
-    if(video.seeking||video.readyState<1||!Number.isFinite(video.duration))return;
+    if(video.error||video.seeking||video.readyState<1||!Number.isFinite(video.duration))return;
     const time=Math.min(video.duration-.05,Math.round(target*video.duration*20)/20);
-    if(Math.abs(video.currentTime-time)>.024)video.currentTime=time;
+    if(Math.abs(video.currentTime-time)<=.024)return;
+    video.currentTime=time;
+    clearTimeout(watchdog);
+    watchdog=setTimeout(()=>{
+     if(!video.seeking||retried||reduced.matches)return;
+     const rect=video.getBoundingClientRect();
+     if(rect.bottom>0 && rect.top<innerHeight){
+      retried=true;
+      video.load();
+     }
+    },2400);
    }
-   video.addEventListener('seeked',seek);
+   video.addEventListener('seeked',()=>{clearTimeout(watchdog);retried=false;seek()});
    video.addEventListener('loadedmetadata',seek);
    return {video,set(p){target=p;seek()}};
   });
   return {stage,el,clips};
  });
  const preload=new IntersectionObserver(entries=>{
-  for(const e of entries)if(e.isIntersecting&&!reduced.matches){
+  for(const e of entries){
+   if(!e.isIntersecting||reduced.matches){
+    for(const v of e.target.querySelectorAll('video[src]')){
+     v.removeAttribute('src');v.load();
+    }
+    continue;
+   }
    for(const v of e.target.querySelectorAll('video'))if(!v.hasAttribute('src')){
     v.muted=true;v.preload='auto';v.src=v.dataset.src;
    }
   }
  },{rootMargin:'110% 0px'});
- let raf=0,last=-1;
+ let raf=0,last=-1,previousCue=null;
  function draw(){
   raf=0;if(reduced.matches)return;
   for(const {stage,el,clips} of groups){
@@ -288,16 +362,21 @@
    if(raw>0&&raw<1&&last!==n){last=n;dispatchEvent(new CustomEvent('scenechange',{detail:n-3}))}
    const depth=Math.sin(t*Math.PI);
    stage.style.setProperty('--aura',.38+.57*depth);
-   const exit=clamp(1-(h-r.bottom)/(.37*h));
-   stage.style.opacity=n===11?exit:1;
+   if(raw>=0&&raw<=1){
+    const cue=t<[.36,.51,.57,.46,.61][n-7]?0:1;
+    if(previousCue?.n===n && previousCue.cue!==cue)
+     dispatchEvent(new CustomEvent('latch',{detail:cue}));
+    previousCue={n,cue};
+   }
+   if(n!==11)stage.style.opacity=clamp(Math.min((innerHeight-r.top)/(.64*h),r.bottom/(.65*h)));
    clips.forEach(({video,set},i)=>{
     const q=clamp(p-i);
     const k=Number(video.dataset.src.slice(6,8));
-    const zoom=k===7?1+.36*clamp(q*3):k===11?1+.36*clamp((1-q)*3):k===9?1.6:1.36;
+    const zoom=k===7?1+.32*clamp(q*3):k===11?1+.30*clamp((1-q)*3):k===9?1.52:1.32;
     video.style.setProperty('--zoom',zoom*100+'%');
     video.style.transform='scale('+(1+.065*Math.sin(q*Math.PI))+')';
     video.style.opacity=clips.length===1?1:i===0?clamp((1.025-p)*20):clamp((p-.975)*20);
-    set(q);
+    if(clips.length===1 || Math.abs(p-i-.5)<.65)set(q);
    });
   }
  }
