@@ -246,7 +246,10 @@
  }
  all('[data-study]').forEach(b=>b.onclick=()=>show(b.dataset.study));
  const sections={home:'Home',projects:'Projects',research:'Research paper',about:'About me',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
- const jump=k=>$('#'+k).scrollIntoView({behavior:'instant'});
+ const jump=k=>{
+  $('#'+k).scrollIntoView({behavior:'instant'});
+  if(k==='home')window.dispatchEvent(new Event('portfolio:home'));
+ };
  const actions=[...Object.entries(sections).map(([k,v])=>[v,()=>jump(k)]),...Object.keys(stories).map(id=>[stories[id][0]+' · Case study',()=>show(id)]),['Project index',()=>$('.open-index').click()],['Download CV',()=>$('.hero a[download]').click()],['Terminal',()=>palette(true)]];
  let cursor=0,items=[];
  function choose(i){if(!items[i])return;cmd.close();items[i][1]()}

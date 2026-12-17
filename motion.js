@@ -138,7 +138,32 @@
     const stop=flightStop;
     return clamp((scroll-handoff)/Math.max(1,stop-handoff));
   }
+  // Replay the same reel only on explicit Home navigation. Let the browser
+  // finish its anchor scroll before starting the intro clock.
+  let replayUntil=0;
+  function requestIntro(){
+    if(!reduced.matches)replayUntil=performance.now()+5000;
+  }
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey ||
+       event.shiftKey || event.altKey)return;
+    const link=event.target.closest('a[href]');
+    if(link?.hash==='#home')requestIntro();
+    else if(link)replayUntil=0;
+  });
+  window.addEventListener('portfolio:home',requestIntro);
+  window.addEventListener('scrollend',()=>{if(scrollY>1)replayUntil=0});
+  reduced.addEventListener('change',()=>{replayUntil=0;opening=false});
   function movie(ms,scroll,poses){
+    if(replayUntil){
+      if(ms>replayUntil)replayUntil=0;
+      else if(scroll<=1){
+        replayUntil=0;
+        opening=true;
+        openingRequested=null;
+        start=0;
+      }else if(scroll<h)sheet(0,0);
+    }
     film.style.opacity=0;
     if(scroll>12)opening=false;
     if(opening){
