@@ -140,6 +140,8 @@
   }
   // Home links wait for the top. A manual return can start sooner, once
   // the owl is back in its resting pose and the shield reel has ended.
+  const heroRestMs=15000;
+  let idleReplayAt=0;
   let replayUntil=0,low=scrollY,peak=scrollY,armed=false;
   function requestIntro(){
     if(!reduced.matches)replayUntil=performance.now()+5000;
@@ -154,7 +156,7 @@
   window.addEventListener('portfolio:home',requestIntro);
   window.addEventListener('scrollend',()=>{if(scrollY>1)replayUntil=0});
   reduced.addEventListener('change',()=>{
-    replayUntil=0;opening=false;armed=false;low=peak=scrollY;
+    idleReplayAt=0;replayUntil=0;opening=false;armed=false;low=peak=scrollY;
   });
   function movie(ms,scroll,poses){
     const y=Math.max(0,scroll);
@@ -166,7 +168,14 @@
     peak=armed?Math.max(peak,y):y;
     if(ms>replayUntil)replayUntil=0;
     const returning=armed && peak-y>=16 && y<=restingEnd && poses[0].y>0;
-    if(replayUntil ? y<=1 : returning){
+    // Use the existing frame clock. Only count time with the resting owl
+    // visible, and leave an uninterrupted gap after each completed intro.
+    const resting=!opening && !replayUntil && y<=restingEnd && poses[0].y>0 &&
+      !document.body.classList.contains('menu-open') && !document.querySelector('dialog[open]');
+    if(!resting)idleReplayAt=0;
+    else if(!idleReplayAt)idleReplayAt=ms+heroRestMs;
+    if((replayUntil ? y<=1 : returning) || (idleReplayAt && ms>=idleReplayAt)){
+      idleReplayAt=0;
       replayUntil=0;
       low=peak=y;
       armed=false;
@@ -487,6 +496,7 @@
   },{passive:true});
   document.documentElement.addEventListener('pointerleave',()=>{xAim=0;yAim=0;});
   document.addEventListener('visibilitychange',()=>{
+    idleReplayAt=0;
     if(document.hidden){cancelAnimationFrame(frame);frame=0;}
     else measure();
   });
