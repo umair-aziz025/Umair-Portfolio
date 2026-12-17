@@ -74,25 +74,60 @@
     if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
   });
 
-  // Gentle synthesized tones. No playback or audio context until the first click.
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  let ctx, master, playing=false, timer;
-  function initAudio() {
-    ctx = new Audio();
-    master = ctx.createGain();
-    master.gain.value = 0;
-    const analyser=ctx.createAnalyser();
-    analyser.fftSize=1024;
-    master.connect(analyser).connect(ctx.destination);
-    const bands=new Uint8Array(analyser.frequencyBinCount),bars=all('.wave i');
-    const calm=matchMedia('(prefers-reduced-motion: reduce)');
-    function sample(){
-      if(ctx.state!=='running'||!playing||calm.matches)return;
-      analyser.getByteFrequencyData(bands);
-      bars.forEach((bar,i)=>bar.style.height=(4+bands[[1,2,3,4,5,7,10][i]]*.085)+'px');
-      requestAnimationFrame(sample)
+  // Load the soundtrack only after a visitor opts in. The analyser listens
+  // to the song alone so a mechanical latch cannot trigger a visual beat.
+  const AudioEngine=window.AudioContext || window.webkitAudioContext;
+  const track=one('#track'),bars=all('.wave i');
+  const eyes=one('.eyes'),orbit=one('#orbit');
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  let ctx,master,analyser,bands,music,playing=false,timer,frame,revision=0;
+  let average=0,lastHit=0,previous=0,pulse=0;
+  function renderBeat(level){
+    eyes.style.setProperty('--beat',level);
+    orbit.style.setProperty('--beat',level);
+    window.dispatchEvent(new CustomEvent('musicpulse',{detail:level}));
+  }
+  function resetVisuals(){
+    cancelAnimationFrame(frame);
+    bars.forEach(bar=>bar.style.height='');
+    average=pulse=0;
+    renderBeat(0);
+  }
+  function sample(ms){
+    if(!playing || document.hidden || calm.matches)return;
+    frame=requestAnimationFrame(sample);
+    if(ms-previous<32)return;
+    previous=ms;
+    analyser.getByteFrequencyData(bands);
+    const bin=hz=>bands[Math.round(hz*analyser.fftSize/ctx.sampleRate)] || 0;
+    [55,110,220,440,880,1760,3520].forEach((hz,i)=>{
+      bars[i].style.height=(3+bin(hz)*.08)+'px';
+    });
+    const bass=(bin(45)+bin(65)+bin(90)+bin(110))/1020;
+    average+=.12*(bass-average);
+    pulse*=.81;
+    if(bass>.46 && bass>average+.085 && ms-lastHit>245){
+      pulse=1;lastHit=ms;
     }
-    ctx.onstatechange=()=>{if(ctx.state==='running')sample()};
+    renderBeat(Math.min(1,pulse+.15*bass));
+  }
+  function initAudio(){
+    ctx=new AudioEngine();
+    master=ctx.createGain();
+    master.gain.value=0;
+    master.connect(ctx.destination);
+    music=ctx.createGain();
+    analyser=ctx.createAnalyser();
+    analyser.fftSize=2048;
+    analyser.smoothingTimeConstant=.46;
+    analyser.minDecibels=-85;
+    analyser.maxDecibels=-10;
+    bands=new Uint8Array(analyser.frequencyBinCount);
+    ctx.createMediaElementSource(track).connect(analyser).connect(music).connect(master);
+    const finaleObserver=new IntersectionObserver(([entry])=>{
+      music.gain.setTargetAtTime(entry.isIntersecting?.47:1,ctx.currentTime,.38);
+    },{threshold:.15});
+    finaleObserver.observe(one('#contact'));
     // Short paired metallic transients over a damped servo sweep.
     let lastLatch=-1;
     window.addEventListener('latch',({detail})=>{
@@ -110,48 +145,53 @@
         osc.connect(env).connect(master);osc.start(at);osc.stop(at+length);
       }
     });
-    let lastTone=0;
-    window.addEventListener('scenechange',({detail})=>{
-      if(!playing||ctx.currentTime-lastTone<.42)return;
-      const note=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
-      lastTone=now;
-      note.frequency.value=[220,293.66,329.63,440,392,523.25,196,261.63,220][detail]||220;
-      gain.gain.setValueAtTime(0,now);
-      gain.gain.linearRampToValueAtTime(.085,now+.055);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+1.3);
-      note.connect(gain).connect(master);note.start();note.stop(now+1.31);
-    });
-    [73.42,110,146.83,220.14,293.66,440].forEach((freq,i)=>{
-      const osc = ctx.createOscillator(), vol = ctx.createGain();
-      const lfo = ctx.createOscillator(), modulation = ctx.createGain();
-      osc.type = i === 0 ? 'triangle':'sine';
-      osc.frequency.value = freq;
-      vol.gain.value = .115/(1+i);
-      lfo.frequency.value = .052 + i*.023;
-      modulation.gain.value = vol.gain.value * .67;
-      lfo.connect(modulation).connect(vol.gain);
-      osc.connect(vol).connect(master);
-      lfo.start();osc.start();
-    });
   }
-  function volume(on) {
-    if(!ctx) return;
+  function indicate(on,failed=false){
+    playing=on;
+    sound.setAttribute('aria-pressed',String(on));
+    one('#sound-label').textContent=failed?'Retry sound':on?'Sound on':'Sound off';
+    sound.title=failed?'Unable to play. Tap to retry':'ToFik DJ — Abrakadabra';
+    sound.setAttribute('aria-label',failed?'Retry sound':'Sound · ToFik DJ — Abrakadabra');
+  }
+  function fade(level,duration){
+    const gain=master.gain,now=ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value,now);
+    gain.linearRampToValueAtTime(level,now+duration);
+  }
+  async function playback(on){
+    const id=++revision;
     clearTimeout(timer);
-    const now = ctx.currentTime;
-    master.gain.cancelScheduledValues(now);
-    master.gain.setValueAtTime(master.gain.value, now);
-    if(on) ctx.resume();
-    master.gain.linearRampToValueAtTime(on ? .37 : 0, now + (on ? .8 : .28));
-    if(!on) timer = setTimeout(()=>ctx.suspend(),350);
+    resetVisuals();
+    if(!on){
+      fade(0,.25);
+      timer=setTimeout(()=>{track.pause();ctx.suspend().catch(()=>{})},290);
+      return;
+    }
+    try{
+      if(!ctx)initAudio();
+      if(!track.hasAttribute('src')||track.error)track.src=track.dataset.src;
+      await Promise.all([ctx.resume(),track.play()]);
+      if(id!==revision)return;
+      fade(.42,.8);
+      frame=requestAnimationFrame(sample);
+    }catch{
+      if(id===revision){track.pause();indicate(false,true)}
+    }
   }
-  if(!Audio) sound.hidden = true;
+  if(!AudioEngine)sound.hidden=true;
   sound.addEventListener('click',()=>{
-    if (!ctx) initAudio();
-    playing = !playing;
-    sound.setAttribute('aria-pressed',String(playing));
-    one('#sound-label').textContent = playing ? 'Sound on' : 'Sound off';
-    volume(playing);if(!playing)all(".wave i").forEach(bar=>bar.style.height="");
+    indicate(!playing);
+    playback(playing);
   });
-  document.addEventListener('visibilitychange',()=>{ if(playing) volume(!document.hidden); });
+  track.addEventListener('error',()=>{
+    if(playing){indicate(false,true);playback(false)}
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(playing)playback(!document.hidden);
+  });
+  calm.addEventListener('change',()=>{
+    resetVisuals();
+    if(playing&&!calm.matches)frame=requestAnimationFrame(sample);
+  });
 })();
-

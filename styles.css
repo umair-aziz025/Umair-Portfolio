@@ -730,3 +730,8 @@ main .ink{
  @keyframes resign{from{clip-path:inset(-60% 70% -60% -25%)}to{clip-path:inset(-60% -30% -60% -25%)}}
  @keyframes controlEcho{0%,48%{text-shadow:2px 0 var(--warm)}22%{text-shadow:-2px 0 var(--gold)}70%,to{text-shadow:none}}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ .eyes:before,.eyes:after{scale:calc(1 + var(--beat,0)*1.4)}
+ #orbit:after{content:"";position:absolute;inset:23%;pointer-events:none;z-index:1;mix-blend-mode:screen;background:radial-gradient(closest-side,var(--warm),transparent);opacity:calc(var(--beat,0)*.55)}
+}

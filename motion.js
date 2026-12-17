@@ -279,6 +279,8 @@
     if(!frame) frame=requestAnimationFrame(draw);
   }
   // Scroll-driven perspective burst. Reversing scroll retraces the same paths.
+  let beat=0;
+  window.addEventListener('musicpulse',e=>{beat=e.detail});
   let bursts=[];
   window.addEventListener('embers',e=>{bursts=e.detail});
   function burst(x,y,radius,u){
@@ -324,8 +326,8 @@
         ctx.drawImage(glow,x-9*near,y-9*near,18*near,18*near);
       }
       const k=small ? .65 : (x<w*.43 && scroll<h*.55 ? .46 : 1);
-      const size=(.65+s.z*2.3)*(small?.8:1);
-      const alpha=(.35+s.light*.65)*(.5+.46*sin(j))*k;
+      const size=(.65+s.z*2.3)*(small?.8:1)*(1+beat*.55);
+      const alpha=Math.min(1,(.35+s.light*.65)*(.5+.46*sin(j)+beat*.42)*k);
       if(alpha<.05) continue;
       ctx.globalAlpha=alpha;
       if(s.z>.42)ctx.drawImage(glow,x-size*3.5,y-size*3.5,size*7,size*7);
@@ -443,7 +445,7 @@
       const visibility=last ? 1-range(.32,.82,dist) : 1-range(.185,.515,dist);
       const dx=(w*.5-item.x)*shift*.44+(small?0:mouseX*(i===0?12:18));
       const dy=delta*(last?0:small?.82:.92)+drift+mouseY*7;
-      const scale=1+shift*(i===0?.19:-.18)+.009*sin(t*.88+i);
+      const scale=1+.009*beat+shift*(i===0?.19:-.18)+.009*sin(t*.88+i);
       const rotation=i===0?0:sin(t*.69+i)*1.8+shift*Math.sign(pos)*15;
       const style=art[i].style;
       style.opacity=visibility;
@@ -461,6 +463,22 @@
         footers[i].style.pointerEvents=fade>.06?'':'none';
       }
       c.transform=small ? 'none' : 'translate3d(0,'+Math.round(Math.max(-h,Math.min(h,delta))*.21)+'px,0)';
+    }
+    // A short outward spray on the bass attack, anchored to the visible artwork.
+    if(beat>.2){
+      const subject=poses.find(p=>p.y>0 && p.y<h);
+      if(subject){
+        ctx.save();
+        ctx.globalCompositeOperation='lighter';
+        ctx.globalAlpha=.55*beat;
+        for(let i=0;i<(small?10:18);i++){
+          const s=sparks[i],a=s.phase+t*.18;
+          const r=subject.h*(.26+s.x*.18+(1-beat)*.29);
+          const size=5+s.z*7;
+          ctx.drawImage(glow,subject.x+cos(a)*r-size,subject.y+sin(a)*r-size,size*2,size*2);
+        }
+        ctx.restore();
+      }
     }
     const active=movie(ms,scroll,poses);
     if(opening && start && ms-start>2150)sheet(1,0);
