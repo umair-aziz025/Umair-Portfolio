@@ -704,6 +704,7 @@ main .ink{
  #curtain ~ header .signing .action-text{animation-delay:.72s}
  #curtain ~ main .hero .signing .action-text{animation-delay:.82s}
  #curtain ~ main .hero .signing .pen,#curtain ~ header .signing .pen{animation-delay:.95s}
+ #navigation a:is(:hover,:focus-visible,:active) > span,
  :is(.btn,.contact-button):is(:hover,:focus-visible,:active) .action-text{animation:buttonEcho .32s steps(1,end)}
  :is(.btn,.contact-button):is(:hover,:focus-visible,:active) .pen{animation:resign .48s ease-out}
  button:not(.btn,.hunter,.menu,#sound):is(:hover,:focus-visible,:active){animation:controlEcho .32s steps(1,end)}
