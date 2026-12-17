@@ -15,7 +15,7 @@
   const mix = (a,b,t)=>a+(b-a)*t;
   const tau = 2*Math.PI;
   const {cos,sin,random} = Math;
-  let w,h,ratio,small,layout=[],flightTop,frame=0,previous=0,lastY=-1;
+  let w,h,ratio,small,layout=[],frame=0,previous=0,lastY=-1;
   let xAim=0,yAim=0,mouseX=0,mouseY=0;
   const tones=['#f67a20','#ff993c','#ffa451','#ffc376','#ffe0b6','#ff7c30'];
   const sparks= Array.from({length:164},()=>({
@@ -128,6 +128,11 @@
     return true;
   }
   film.width=960;film.height=540;
+  function flightProgress(scroll){
+    // A short contact section may reach the end of the page before its top aligns.
+    const stop=Math.min(contactTop,document.documentElement.scrollHeight-h);
+    return clamp((scroll-handoff)/Math.max(1,stop-handoff));
+  }
   function movie(ms,scroll,poses){
     film.style.opacity=0;
     if(scroll>12)opening=false;
@@ -184,14 +189,14 @@
     const travel=scroll-handoff;
     if(travel< -h && finale.style.transform){finale.style.transform="";finale.style.opacity=""}
     if(travel> -h && travel<contactTop-handoff+h){
-      const t=clamp(travel/Math.max(1,contactTop-handoff-.06*h));
+      const t=clamp(flightProgress(scroll)/.86);
       const lift=range(.45,.91,t);
       const width=mix(Math.min(w,finalHeight*1.65),Math.min(w*1.05,h*1.58),range(.1,.46,t));
       const blend=range(0,.095,t);
       const ready=t>0 && t<1 && show(5,t,w/2,finalHeight*.5-h*.24*lift,width,blend*(1-range(.82,1,t)));
       finale.style.transform='translateY('+Math.max(0,Math.min(travel,h))+'px)';
       finale.style.opacity=1-(ready?blend:range(.16,.42,t));
-      wings.style.visibility=ready || t>=1 && drawnReel===5?'hidden':'visible';
+
     }
     return -1;
   }
@@ -211,7 +216,7 @@
     contactTop=contact.getBoundingClientRect().top+sy;
     finalHeight=finale.offsetHeight;
     handoff=finale.parentNode.getBoundingClientRect().bottom+sy-finalHeight;
-    flightTop=wings.getBoundingClientRect().top+sy;
+
     if (reduced.matches){
       ctx.clearRect(0,0,w,h);finale.style.cssText='';wings.style.visibility='';
       cancelAnimationFrame(frame);frame=0;
@@ -424,11 +429,10 @@
       ctx.restore();
     }
     if(passing>=0 && active!==passing) transfer(passing,progress,poses[passing],poses[passing+1],t);
-    if(flightTop-scroll<h*1.35){
-      const reveal=range(.24,.68,(h+scroll-flightTop)/h);
-      wings.style.opacity=.2+.8*reveal;
-      wings.style.transform='translate3d('+mouseX*11+'px,'+((1-reveal)*75+sin(t)*5)+'px,0) scale('+(reveal*.29+.71)+')';
-    }
+    // Release the still only after the flight layer has fully faded, in either direction.
+    const reveal=range(.86,.98,flightProgress(scroll));
+    wings.style.visibility=reveal>0?'visible':'hidden';
+    wings.style.opacity=reveal;
   }
   window.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse') return;
