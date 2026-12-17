@@ -3,6 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+  // Reset only reloads, before the owl intro checks the URL and scroll offset.
+  const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+  if (navigationType === 'reload' || (!navigationType && performance.navigation?.type === 1)) {
+    const restoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    window.addEventListener('pageshow', () => {
+      requestAnimationFrame(() => {
+        window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+        history.scrollRestoration = restoration;
+      });
+    }, {once: true});
+  }
+</script>
 <title>Umair Aziz — Application Security & AI</title>
 <meta name="description" content="Umair Aziz’s cybersecurity portfolio. Explore application security projects, AI research and CTF write-ups from Mirpur, AJK, Pakistan.">
 <meta name="theme-color" content="#0d0f12">
