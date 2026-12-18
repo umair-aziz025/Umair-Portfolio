@@ -1,3 +1,59 @@
+// Touch devices use compact 4x3 WebP sheets instead of seeking on every swipe.
+// Each .bin is a sequence of RIFF files. Keep compressed data separate from
+// the shared, bounded cache of decoded sheets (about 8.5 MiB per sheet).
+if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
+    (navigator.maxTouchPoints && Math.min(screen.width,screen.height)<=1024))){
+  window.touchReels=(()=>{
+    const counts=[5,10,10,10,10,10,10,10,8,10,8];
+    const files=new Map(),cache=new Map(),failed=new Set();
+    let busy=0;
+    const pending={ready:false};
+    function signal(){window.dispatchEvent(new Event('reelready'))}
+    function warm(id){
+      if(files.has(id)||failed.has(id))return;
+      files.set(id,null);
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),12000);
+      fetch('mobile/'+id+'.bin',{signal:controller.signal})
+        .then(res=>{if(!res.ok)throw Error(res.status);return res.arrayBuffer()})
+        .then(data=>{
+          const view=new DataView(data),pieces=[];
+          for(let offset=0;offset<data.byteLength;){
+            const length=view.getUint32(offset+4,true)+8;
+            if(view.getUint32(offset)!==0x52494646 || offset+length>data.byteLength)throw Error('Invalid reel');
+            pieces.push(new Blob([new Uint8Array(data,offset,length)],{type:'image/webp'}));
+            offset+=length;
+          }
+          if(pieces.length!==counts[id])throw Error('Incomplete reel');
+          files.set(id,pieces);
+        })
+        .catch(()=>failed.add(id))
+        .finally(()=>{clearTimeout(timeout);signal()});
+    }
+    function get(id,n){
+      if(n<0||n>=counts[id])return;
+      if(failed.has(id))return null;
+      const key=id+'-'+n;
+      const hit=cache.get(key);
+      if(hit){cache.delete(key);cache.set(key,hit);return hit}
+      const parts=files.get(id);
+      if(!parts){warm(id);return pending}
+      if(busy>=2)return pending;
+      if(cache.size>=4){
+        for(const [k,v] of cache)if(v.ready){cache.delete(k);break}
+      }
+      const img=new Image(),entry={img,ready:false};
+      cache.set(key,entry);
+      busy++;
+      const url=URL.createObjectURL(parts[n]);
+      img.src=url;
+      img.decode().then(()=>{entry.ready=true}).catch(()=>failed.add(id))
+        .finally(()=>{URL.revokeObjectURL(url);busy--;signal()});
+      return entry;
+    }
+    return {get,warm,counts,failed,peek:(id,n)=>cache.get(id+'-'+n)};
+  })();
+}
 (() => {
   'use strict';
   const canvas = document.querySelector('#atmosphere');
@@ -76,6 +132,7 @@
   const contact=document.querySelector('#contact');
   const finale=document.querySelector('[data-shots="11"] .stage');
   let handoff=0,finalHeight=0;
+  const mobile=window.touchReels;
   const tiles=new Map();
   let decoding=0,flightStop=0;
   const pending={ready:false};
@@ -87,6 +144,10 @@
   // Each second occupies one WebP sheet. Keep just the nearby seconds decoded.
   function sheet(id,n){
     if(n<0 || n>=(id===0?5:10)) return;
+    if(mobile){
+      const compact=mobile.get(id,n);
+      if(compact)return compact;
+    }
     const key=id+'-'+n;
     let entry=tiles.get(key);
     if(!entry){
@@ -112,11 +173,14 @@
     const index=Math.round(clamp(t)*(id===0?59:119));
     const s=Math.floor(index/12);
     const target=sheet(id,s);
-    sheet(id,s+1);sheet(id,s-1);
+    const compact=mobile && !mobile.failed.has(id);
+    if(compact)sheet(id,s+(index%12>=6?1:-1));
+    else {sheet(id,s+1);sheet(id,s-1);}
 
     let source=target,cell=index%12;
     if(!target.ready){
-      const prev=tiles.get(id+'-'+(s-1)),next=tiles.get(id+'-'+(s+1));
+      const prev=compact?mobile.peek(id,s-1):tiles.get(id+'-'+(s-1));
+      const next=compact?mobile.peek(id,s+1):tiles.get(id+'-'+(s+1));
       if(prev?.ready){source=prev;cell=11;}
       else if(next?.ready){source=next;cell=0;}
       else if(drawnReel===id)source=null; // Hold only this reel during a fast seek.
@@ -124,7 +188,8 @@
     }
     const key=source ? source.img.src+'#'+cell : lastFrame;
     if(key!==lastFrame){
-      screen.drawImage(source.img,cell%4*960,Math.floor(cell/4)*540,960,540,0,0,960,540);
+      const fw=source.img.naturalWidth/4,fh=source.img.naturalHeight/3;
+      screen.drawImage(source.img,cell%4*fw,Math.floor(cell/4)*fh,fw,fh,0,0,film.width,film.height);
       lastFrame=key;drawnReel=id;
     }
     film.style.width=width+'px';
@@ -132,7 +197,7 @@
     film.style.opacity=opacity;
     return true;
   }
-  film.width=960;film.height=540;
+  film.width=mobile?576:960;film.height=mobile?324:540;
   function flightProgress(scroll){
     // A short contact section may reach the end of the page before its top aligns.
     const stop=flightStop;
@@ -187,7 +252,7 @@
     if(y>restingEnd)opening=false;
     if(opening){
       openingRequested ??= ms;
-      const first=sheet(0,0);
+      const first=(!mobile||!start) && sheet(0,0);
       if(!start && !first.ready){
         // Keep the still visible while the intro loads, including on a slow first visit.
         sheet(0,1);
@@ -203,6 +268,10 @@
         if(show(0,t,p.x,p.y,p.h*16/9,alpha))art[0].style.opacity=1-alpha;
         return -1;
       }
+    }
+    // Warm the next transition while the preceding artwork is still visible.
+    if(mobile)for(let i=0;i<4;i++){
+      if(scroll>=layout[i].top-h*.4 && scroll<=layout[i].end+h*.1)mobile.warm(i+1);
     }
     const center=Math.min(w*(small?1.17:1.05),h*1.52);
     for(let i=0;i<4;i++){
@@ -251,7 +320,7 @@
   }
   function measure() {
     clearStyles();
-    w=document.documentElement.clientWidth;h=window.innerHeight;
+    w=document.documentElement.clientWidth;h=mobile && finale.offsetHeight || window.innerHeight;
     small = getComputedStyle(art[0]).position === 'relative';
     ratio=Math.min(window.devicePixelRatio||1,small ? 1.6 : 1.35,Math.sqrt(2100000/(w*h)));
     const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
@@ -265,7 +334,7 @@
       return {x:r.left+r.width/2,y:r.top+r.height/2+sy,top,focus,end:top+Math.max(0,rect.height-h),w:r.width,h:r.height,base:rect.height};
     });
     contactTop=contact.getBoundingClientRect().top+sy;
-    flightStop=Math.min(contactTop,document.documentElement.scrollHeight-h);
+    flightStop=Math.min(contactTop,document.documentElement.scrollHeight-innerHeight);
     finalHeight=finale.offsetHeight;
     handoff=finale.parentNode.getBoundingClientRect().bottom+sy-finalHeight;
 
@@ -518,7 +587,12 @@
     if(document.hidden){cancelAnimationFrame(frame);frame=0;}
     else measure();
   });
-  window.addEventListener('resize',measure);
+  // The address bar changes innerHeight during a swipe. The actual scene
+  // layout uses svh and is already monitored by the main ResizeObserver.
+  window.addEventListener('resize',()=>{
+    if(!mobile || w!==document.documentElement.clientWidth)measure();
+    else flightStop=Math.min(contactTop,document.documentElement.scrollHeight-innerHeight);
+  });
   window.addEventListener('pageshow',measure);
   document.fonts.ready.then(measure);
   if('ResizeObserver' in window) new ResizeObserver(measure).observe(document.querySelector('main'));
