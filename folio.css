@@ -153,8 +153,6 @@
  .pupil{inset:12% 22%;border-radius:50%;background:radial-gradient(circle at 65% 27%,#fff 10%,#2a1103 22%,#090401 75%);transform:translate(var(--look,0%),var(--nod,0%));transition:transform .18s}
  .lid{inset:-5%;background:#251b14;animation:blinkOwl 8.7s infinite}
  .guardian.alert .iris{box-shadow:0 0 5px #fff69a,0 0 14px 3px #ff7500}
- .rim{background:radial-gradient(ellipse 21% 3% at 25% 34%,#ff9b38,transparent);transform:rotate(16deg);transform-origin:25% 34%;mix-blend-mode:screen;opacity:calc(.04 + var(--bass)*.8)}
- .rim.right{background:radial-gradient(ellipse 21% 3% at 75% 34%,#ff9b38,transparent);transform-origin:75% 34%;transform:rotate(-16deg)}
  .cinder{height:3px;width:3px;border-radius:50%;background:#ffe99d;box-shadow:0 0 5px 1px #ff7818;animation:loft linear infinite}
  .wings:not(.in-view) :is(.guardian,.guardian span){animation-play-state:paused}
  .wings.in-view .guardian{animation:awaken 1.45s cubic-bezier(.22,.74,.19,1) both,soar 5.6s ease-in-out infinite}
@@ -210,3 +208,22 @@ main > #awards .rail article button{height:100%}
  #navigation #nav-more-links a{font-size:1.15rem}
 }
 @media(prefers-reduced-motion:reduce){#nav-more-toggle span{transition:none}}
+
+/* Guardian display: feather artwork supplies its own natural rim lighting. */
+@media(prefers-reduced-motion:no-preference){
+ .guardian .rim{display:none}
+ .guardian-display .pinion{animation:guardianWingDisplay 3.8s cubic-bezier(.42,0,.28,1) both,stroke 5.6s ease-in-out 3.8s infinite}
+ .guardian-display .iris:before{animation:guardianEyePulse 3.8s ease-in-out both}
+ .guardian-display .cinder{filter:brightness(1.4)}
+}
+@keyframes guardianWingDisplay{
+ 0%,100%{transform:rotate(calc(var(--side)*1.8deg))}
+ 22%{transform:rotate(calc(var(--side)*-5deg)) scale(1.025)}
+ 48%{transform:rotate(calc(var(--side)*5deg)) scale(.985,1.025)}
+ 72%{transform:rotate(calc(var(--side)*-3deg))}
+}
+@keyframes guardianEyePulse{
+ 0%,100%{opacity:.1}
+ 30%,65%{opacity:.85}
+ 48%{opacity:.3}
+}

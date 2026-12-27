@@ -43,8 +43,7 @@
    tip.style.setProperty('--flex',(1+i*.55)+'deg');
   });
   cut(wing,'arm',[[140,142],[242,99],[567,190],[633,273],[647,362],[604,431],[455,469],[110,373],[24,231],[155,256],[154,206],[211,181]], [590,310],right);
-  const glint=add(wing,'rim');
-  if(right)glint.classList.add('right');
+
   for(let i=0;i<6;i++){
    const spark=add(wing,'cinder');
    spark.style.left=(right?90-i*5:10+i*5)+'%';
@@ -99,9 +98,27 @@
  window.addEventListener('musicpulse',e=>{
   if(!calm.matches&&owl.classList.contains('in-view'))rig.style.setProperty('--bass',e.detail);
  });
+ let idleTimer, visible=false;
+ function perform(){
+  if(!visible||calm.matches||document.hidden)return;
+  rig.classList.remove('guardian-display');
+  void rig.offsetWidth;
+  rig.classList.add('guardian-display');
+ }
+ function schedule(){
+  clearInterval(idleTimer);
+  if(visible&&!calm.matches&&!document.hidden){
+   perform();
+   idleTimer=setInterval(perform,11000);
+  }
+ }
  new IntersectionObserver(([entry])=>{
-  if(!entry.isIntersecting){reset();rig.style.removeProperty('--bass')}
- }).observe(owl);
+  visible=entry.isIntersecting;
+  if(!visible){reset();rig.style.removeProperty('--bass');rig.classList.remove('guardian-display')}
+  schedule();
+ },{threshold:0.35}).observe(owl);
+ document.addEventListener('visibilitychange',schedule);
+ calm.addEventListener('change',schedule);
  const ready=()=>owl.classList.add('rigged');
  if(image.naturalWidth)ready();else image.addEventListener('load',ready,{once:true});
 })();
