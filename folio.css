@@ -228,3 +228,21 @@ main > #awards .rail article button{height:100%}
 #highlights .trophy-fire{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(100%,60.444svh);height:auto;aspect-ratio:16/9;mix-blend-mode:screen;filter:hue-rotate(var(--owl-tone,0deg));pointer-events:none;transition:filter .62s ease-in-out;mask-image:radial-gradient(ellipse 50% 50%,black 70%,transparent 99%)}
 @media(prefers-reduced-motion:no-preference){#highlights .trophy-art{animation:levitate 5s ease-in-out infinite alternate paused}#highlights .trophy-art.in-view{animation-play-state:running}}
 @media(prefers-reduced-motion:reduce){#highlights .trophy-fire{display:none}}
+
+/* A small molten current follows the existing owl mark, without affecting its link or spacing. */
+.bar .wordmark .mark-emblem{position:relative;display:block;flex:none;line-height:0}
+.bar .wordmark .mark-current{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:hidden;mask:url("assets/mark.svg") center/100% 100% no-repeat;filter:hue-rotate(var(--owl-tone,0deg));transition:filter .62s ease-in-out}
+.bar .wordmark .mark-trace{fill:none;stroke:#ffe9ba;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:23 110;stroke-dashoffset:24;opacity:0;filter:drop-shadow(0 0 1.3px #ff9b35)}
+@media(prefers-reduced-motion:no-preference){
+ .bar .wordmark .mark-brow{animation:markCurrent 8.2s linear infinite}
+ .bar .wordmark .mark-face{animation:markCurrent 8.2s linear .32s infinite}
+}
+@keyframes markCurrent{
+ 0%,6%{opacity:0;stroke-dashoffset:24}
+ 11%{opacity:.98;stroke-dashoffset:-4}
+ 24%{opacity:.92;stroke-dashoffset:-76}
+ 31%,100%{opacity:0;stroke-dashoffset:-108}
+}
+@media(min-width:761px) and (max-width:920px){.bar .wordmark .mark-emblem{display:none}}
+@media(max-width:510px){.bar .wordmark .mark-emblem{display:none}}
+@media(prefers-reduced-motion:reduce){.bar .wordmark .mark-current{display:none}}
