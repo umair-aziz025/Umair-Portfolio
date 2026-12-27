@@ -5,7 +5,7 @@
  // Keep each glitch on the text itself. Leave transforms and clipping to
  // the scroll choreography and signature reveal.
  const echoTargets=[
-  'h1','h2','h3','p','summary','dt','dd','figcaption','.label','.roles','.tech',
+  'h1','p','summary','dt','dd','figcaption','.label','.roles','.tech',
   '.chapters a','.source a','#stats','.method a','#skilldetail a','#skilldetail small',
   '.honors span','.flow span','.row strong','.row span','#awardBody small',
   '.wordmark > span','footer a:not(.wordmark)','.scroll span','#sound-label'
@@ -126,6 +126,8 @@
    const layer=title.closest('.copy,#about,#skills,#highlights');
    if(layer && layer.style.opacity!=='' && Number(layer.style.opacity)<.55)continue;
    waiting.delete(title);
+   // Observe section headings only until the first reveal, even at a scroll boundary.
+   if(title.matches('h2,h3'))titles.unobserve(title);
    if(!reduced.matches)title.classList.add('signing');
   }
  }

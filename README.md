@@ -48,7 +48,7 @@ flowchart TD
 | --- | --- |
 | Hover over the owl | Preview the colours. Click to keep a colour and click again to return to amber. |
 | Tap the owl | Cycle through amber, ice blue, violet, rose and mint. |
-| Hover over text or tap it | Play a short glitch on the heading, paragraph, button or footer label. Swiping still scrolls. |
+| Hover over text or tap it | Play a short glitch on the hero name, paragraph, button or footer label. Section headings stay still as their signatures appear once. |
 | Select **Home**, the signature logo or **Back to top** | Replay the intro when the hero reaches the top. Scrolling down and back into the resting owl also triggers a replay. |
 | Stay on the hero | The owl replays after 15 seconds at rest. Hidden tabs, open menus and dialogs reset the timer. |
 | Refresh | Restart at the hero. Opening a direct link such as [Skills](https://umair-portfolio-gamma-lyart.vercel.app/#skills) still takes you to that section. |
