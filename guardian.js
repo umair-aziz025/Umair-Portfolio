@@ -124,6 +124,119 @@
  }
  const circuit=createCircuit();
  const smooth=(a,b,v)=>{const t=clampEye((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+ // Actual iris centers/radii measured from the closing film's orange iris arcs.
+ // Unlike the earlier light-centroid track, these locate the dark pupil center.
+ const irisTrack=[
+  [428,219.9,6.5,466.5,219.4,7],
+  [428,219.9,6.5,466.5,219.4,7],
+  [428,219.9,6.5,466.5,219.4,7],
+  [427.5,221.4,6,466.5,220.4,7],
+  [427,221.9,6.5,467,220.9,7.5],
+  [426.5,221.4,7,467.5,222.4,7],
+  [425,221.9,7.5,469,221.9,7.5],
+  [422.5,220.4,8,471.5,220.4,8],
+  [417.5,217.4,10,476.5,218.4,10],
+  [411,215.9,12.5,483,216.9,12.5],
+  [397.5,214.4,18,497,215.9,17.5],
+  [384.5,215.4,22,511.5,216.4,22],
+  [368,215.9,27.5,527.5,215.4,28],
+  [358.5,216.4,31,536.5,215.4,32],
+  [354.5,215.4,30,539.5,215.4,30],
+  [354.5,215.4,30,539.5,215.4,30],
+  [358.5,216.4,31,536,214.9,32.5],
+  [368,215.9,27.5,527.5,215.4,28],
+  [384.5,215.4,22,511,214.9,22.5],
+  [398,214.9,17.5,497,215.9,17.5],
+  [411,215.9,12.5,483,216.9,12.5],
+  [417.5,217.4,10,476.5,218.4,10],
+  [422.5,220.4,8,471.5,220.4,8],
+  [425,221.9,7.5,469,221.9,7.5],
+  [426.5,222.4,7,467.5,222.4,7],
+  [427,221.9,6.5,467.5,221.4,7],
+  [427,220.9,6.5,467,220.9,6.5],
+  [427.5,221.4,6,466.5,220.4,7],
+  [428,219.9,6.5,466.5,219.4,7],
+  [428,219.9,6.5,466.5,219.4,7]
+ ];
+ function irisAt(t){
+  const i=clampEye(t*5,0,irisTrack.length-1),a=irisTrack[Math.floor(i)],b=irisTrack[Math.min(irisTrack.length-1,Math.ceil(i))],q=i%1;
+  return a.map((v,k)=>v+(b[k]-v)*q);
+ }
+ // Rotate the existing radial iris texture, only where the source eye is amber.
+ // Preserve the original dark pupil and eyelid pixels, even while the eye narrows.
+ function createIris(){
+  const layer=document.createElement('canvas');
+  layer.className='guardian-irises';
+  layer.setAttribute('aria-hidden','true');
+  layer.width=896;layer.height=504;
+  const ctx=layer.getContext('2d');
+  const sample=document.createElement('canvas');
+  sample.width=88;sample.height=88;
+  const read=sample.getContext('2d',{willReadFrequently:true});
+  if(!ctx||!read)return {draw(){},clear(){}};
+  owl.insertBefore(layer,eyeLight);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+  const tau=Math.PI*2;
+  const amber=(r,g,b)=>smooth(120,180,r)*smooth(12,37,g-b)*smooth(8,24,r-g);
+  function clear(){ctx.clearRect(0,0,896,504)}
+  function draw(source,track,now,openness=1){
+   clear();
+   if(openness<.07)return;
+   const phase=now/1000*tau/3.8;
+   const breathing=eyePulse(now);
+   for(let side=0;side<2;side++){
+    const cx=track[side*3],cy=track[side*3+1],radius=track[side*3+2];
+    const pad=Math.min(42,Math.ceil(radius*1.14+2)),size=pad*2+1;
+    const x0=Math.floor(cx-pad),y0=Math.floor(cy-pad),mx=cx-x0,my=cy-y0;
+    if(radius<3||x0<0||y0<0||x0+size>896||y0+size>504)continue;
+    let src;
+    try{
+     read.clearRect(0,0,88,88);
+     read.drawImage(source,x0,y0,size,size,0,0,size,size);
+     src=read.getImageData(0,0,size,size).data;
+    }catch{return}
+    const output=ctx.createImageData(size,size),dst=output.data;
+    const spin=(side===0?1:-1)*phase+side*.9;
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+     const k=(y*size+x)*4,dx=x-mx,dy=y-my;
+     const rho=Math.hypot(dx,dy)/radius;
+     if(rho<.29||rho>1.08)continue;
+     const r=src[k],g=src[k+1],b=src[k+2];
+     const mask=amber(r,g,b)*smooth(.29,.53,rho)*(1-smooth(.91,1.08,rho))*openness;
+     if(mask<.02)continue;
+     const theta=Math.atan2(dy,dx);
+     // Re-map the visible lower arc so rotating texture cannot pull an eyelid
+     // into the iris. The ring's own radial amber streaks supply the detail.
+     const arc=Math.PI*.90;
+     const a=((theta+spin)%arc+arc)%arc+Math.PI*.05;
+     const distance=radius*clamp(rho*(.97+.065*breathing),.38,1);
+     const sx=clamp(mx+Math.cos(a)*distance,0,size-2),sy=clamp(my+Math.sin(a)*distance,0,size-2);
+     const ix=sx|0,iy=sy|0,fx=sx-ix,fy=sy-iy;
+     const p=(iy*size+ix)*4,q=p+size*4;
+     const sampleColor=c=>{
+      const top=src[p+c]+(src[p+4+c]-src[p+c])*fx;
+      const bot=src[q+c]+(src[q+4+c]-src[q+c])*fx;
+      return top+(bot-top)*fy;
+     };
+     const rr=sampleColor(0),gg=sampleColor(1),bb=sampleColor(2);
+     const blend=.90*amber(rr,gg,bb);
+     const sweep=Math.pow(.5+.5*Math.cos(theta-spin),5);
+     const follow=Math.pow(.5+.5*Math.cos(theta-spin+1.25),3);
+     const shine=(.32+.14*breathing+.14*beat)*sweep+.09*follow;
+     const dark=.22*(1-sweep);
+     const baseR=r+(rr-r)*blend,baseG=g+(gg-g)*blend,baseB=b+(bb-b)*blend;
+     dst[k]=baseR*(1-dark)+(255-baseR)*shine;
+     dst[k+1]=baseG*(1-dark)+(228-baseG)*shine;
+     dst[k+2]=baseB*(1-dark)+(121-baseB)*shine*.66;
+     dst[k+3]=Math.round(mask*255);
+    }
+    ctx.putImageData(output,x0,y0);
+   }
+  }
+  return {draw,clear};
+ }
+ const irises=createIris();
  function eyePulse(now){
   // Match the hero's 0.24 -> 1 -> 0.24 breathing light.
   const t=now/4000%1;
@@ -132,7 +245,7 @@
  window.addEventListener('musicpulse',e=>{beat=clampEye(Number(e.detail)||0,0,1)});
  function lightEyes(lx,ly,rx,ry,now,openness=1){
   const pulse=eyePulse(now),r=Math.max(5,(rx-lx)*.19);
-  const core=r*.25*(.8+.35*pulse)*(1+beat*1.4);
+  const core=r*.19*(.8+.35*pulse)*(1+beat*1.4);
   const halo=r*(1.45+.24*pulse+.35*beat);
   const p=(x,y)=> (x/896*100).toFixed(3)+'% '+(y/504*100).toFixed(3)+'%';
   const size=(x,y)=> (x/896*100).toFixed(3)+'% '+(y/504*100).toFixed(3)+'%';
@@ -144,7 +257,7 @@
   style.opacity=String(openness*clampEye(.24+pulse*.60+beat*.22,0,1));
  }
  function hideEyeLight(){
-  cancelAnimationFrame(eyeFrame);eyeFrame=0;eyeLight.style.opacity='0';circuit.clear();
+  cancelAnimationFrame(eyeFrame);eyeFrame=0;eyeLight.style.opacity='0';circuit.clear();irises.clear();
  }
  function filmEyes(now){
   eyeFrame=0;
@@ -155,6 +268,7 @@
   // The eyelids narrow at the peak; don't paint light across the closed eye.
   const openness=.20+.80*clampEye(Math.abs(t-2.91)/.26,0,1);
   lightEyes(...p,now,openness);
+  if(video.readyState>=2)irises.draw(video,irisAt(t),now,openness);
   const energy=smooth(.95,1.55,t)*(1-smooth(3.55,4.45,t));
   circuit.draw(...p,(t-1.55)/2,energy*(.88+beat*.12));
   eyeFrame=requestAnimationFrame(filmEyes);
@@ -289,6 +403,9 @@
    paint(lookX,lookY,pulse);
    const eyes=[428+12*lookX,223+4.5*lookY+.7*lookX,467+12*lookX,223+4.5*lookY-.7*lookX];
    lightEyes(...eyes,now);
+   // The resting artwork is already warped by the cursor gaze, so the iris
+   // animation follows that same source rather than drawing a detached eye.
+   irises.draw(canvas,[eyes[0],eyes[1]-3.2,7,eyes[2],eyes[3]-3.6,7.3],now);
    circuit.draw(...eyes,now/4000,.62+beat*.20);
    owl.classList.add('guardian-tracking');
   }

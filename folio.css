@@ -144,6 +144,7 @@
 #contact .wings:is(.guardian-playing,.guardian-tracking) > img{opacity:0}
 #contact .closing{margin-top:clamp(0px,1vw,10px)}
 /* The routed forehead light follows the real face, not the wing outline. */
+#contact .wings .guardian-irises{position:absolute;display:block;width:100%;height:100%;inset:0;pointer-events:none;mix-blend-mode:normal}
 #contact .wings .guardian-circuits{position:absolute;display:block;width:100%;height:100%;inset:0;pointer-events:none;mix-blend-mode:screen}
 /* Same breathing amber light as the hero; iris-sized and anchored to real eyes. */
 #contact .wings .guardian-eye-light{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;background:
@@ -155,7 +156,7 @@
 #contact .wings .owl-glow:focus-visible{outline:2px solid #ff9138;outline-offset:-10px;border-radius:50%}
 @media(prefers-reduced-motion:reduce){
  #contact .wings:is(.guardian-playing,.guardian-tracking) :is(.guardian-film,.guardian-gaze){opacity:0}
- #contact .wings :is(.guardian-eye-light,.guardian-circuits){display:none}
+ #contact .wings :is(.guardian-eye-light,.guardian-circuits,.guardian-irises){display:none}
  #contact .wings:is(.guardian-playing,.guardian-tracking) > img{opacity:1}
 }
 
