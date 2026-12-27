@@ -130,18 +130,24 @@
 @keyframes helmetTilt{from{translate:0 6px;rotate:-2deg}to{translate:0 -10px;rotate:2deg}}
 @keyframes sheen{55%,100%{transform:translateX(100%)}}
 
-/* The resting frame and the film share identical framing. The theme hit area
-   stays fixed; the motion is entirely within the rendered owl footage. */
-#contact .wings{position:relative;margin-inline:auto;width:min(86vw,73svh,1000px);aspect-ratio:1817/866;mask-image:none}
-#contact .wings > :is(img,.guardian-film){position:absolute;display:block;width:112%;height:auto;max-width:none;aspect-ratio:16/9;object-fit:contain;top:50%;left:-6%;transform:translateY(-50%);pointer-events:none}
-#contact .wings .guardian-film{opacity:0}
+/* Let the entire rendered frame fit above the heading. Feather the film
+   boundaries and use the same mask for the resting artwork and gaze canvas. */
+#contact .wings{position:relative;flex:none;margin-inline:auto;width:min(96vw,82svh,1120px);aspect-ratio:16/9;mask-image:none}
+#contact .wings > :is(img,.guardian-film,.guardian-gaze){position:absolute;display:block;width:100%;height:100%;max-width:none;inset:0;object-fit:contain;pointer-events:none;mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 76%,transparent)}
+@supports(mask-composite:intersect){
+ #contact .wings > :is(img,.guardian-film,.guardian-gaze){mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 76%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+}
+#contact .wings :is(.guardian-film,.guardian-gaze){opacity:0}
+#contact .wings.guardian-tracking .guardian-gaze{opacity:1}
+#contact .wings.guardian-playing .guardian-gaze{opacity:0}
 #contact .wings.guardian-playing .guardian-film{opacity:1}
-#contact .wings.guardian-playing > img{opacity:0}
+#contact .wings:is(.guardian-playing,.guardian-tracking) > img{opacity:0}
+#contact .closing{margin-top:clamp(0px,1vw,10px)}
 #contact .wings .owl-glow{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:auto;animation:none}
 #contact .wings .owl-glow:focus-visible{outline:2px solid #ff9138;outline-offset:-10px;border-radius:50%}
 @media(prefers-reduced-motion:reduce){
- #contact .wings.guardian-playing .guardian-film{opacity:0}
- #contact .wings.guardian-playing > img{opacity:1}
+ #contact .wings:is(.guardian-playing,.guardian-tracking) :is(.guardian-film,.guardian-gaze){opacity:0}
+ #contact .wings:is(.guardian-playing,.guardian-tracking) > img{opacity:1}
 }
 
 /* Standalone pages share the same navigation, sound and Contact artwork. */
