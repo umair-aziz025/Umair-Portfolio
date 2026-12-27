@@ -35,6 +35,95 @@
  eyeLight.className='guardian-eye-light';
  eyeLight.setAttribute('aria-hidden','true');
  owl.insertBefore(eyeLight,owl.querySelector('.owl-glow'));
+ // Forehead pathways follow the seams of the closing owl's metal plates.
+ // The coordinates are in its close-up reference pose; the eye track supplies
+ // the translation and scale for every frame, including the resting gaze.
+ function createCircuit(){
+  const canvas=document.createElement('canvas');
+  canvas.className='guardian-circuits';
+  canvas.setAttribute('aria-hidden','true');
+  canvas.width=896;canvas.height=504;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return {draw(){},clear(){}};
+  owl.insertBefore(canvas,eyeLight);
+  const raw=[
+   // Crown to brow: routed branches through the central overlapping plates.
+   {delay:0,points:[[408,71],[412,81],[404,94],[410,108],[404,120],[414,136],[428,147],[432,164],[441,177]]},
+   {delay:.035,points:[[482,71],[477,83],[486,96],[479,113],[484,124],[473,138],[462,149],[459,164],[449,177]]},
+   {delay:.025,points:[[444,60],[444,78],[437,87],[442,96],[438,112],[447,125],[445,147]]},
+   {delay:.07,points:[[457,65],[460,86],[451,97],[455,110],[452,120]]},
+   {delay:.12,points:[[380,85],[387,97],[381,111],[389,121],[389,137],[405,151],[411,165]]},
+   {delay:.15,points:[[505,87],[497,98],[504,111],[496,124],[497,138],[483,151],[478,165]]},
+   // Forks spread around the brows and travel down the outer cheek feathers.
+   {delay:.18,points:[[389,137],[376,141],[367,151],[349,158],[341,170]]},
+   {delay:.21,points:[[497,138],[510,144],[520,154],[537,160],[548,171]]},
+   {delay:.25,points:[[319,185],[308,196],[311,207],[302,219],[306,232]]},
+   {delay:.27,points:[[577,185],[586,196],[582,209],[591,221],[587,234]]},
+   {delay:.36,points:[[307,239],[321,248],[335,247],[347,260],[363,259],[370,270],[382,278]]},
+   {delay:.39,points:[[586,240],[572,250],[558,249],[547,260],[532,260],[523,272],[512,280]]},
+   {delay:.44,points:[[321,248],[312,261],[312,275],[300,288],[300,305],[290,317]]},
+   {delay:.46,points:[[572,250],[581,264],[580,278],[591,290],[590,306],[600,318]]},
+   {delay:.52,points:[[347,278],[341,293],[349,308],[344,321],[357,337]]},
+   {delay:.54,points:[[546,278],[553,293],[545,308],[550,321],[537,337]]}
+  ];
+  const routes=raw.map(({points,delay})=>{
+   let lengths=[0];
+   for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+   return {points,lengths,total:lengths[lengths.length-1],delay};
+  });
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  function path(route,from,to){
+   const {points,lengths,total}=route;
+   const a=clamp(from,0,1)*total,b=clamp(to,0,1)*total;
+   if(b-a<.15)return false;
+   ctx.beginPath();
+   let started=false;
+   for(let i=1;i<points.length;i++){
+    const low=lengths[i-1],high=lengths[i];
+    if(high<a||low>b)continue;
+    const p=points[i-1],q=points[i],d=high-low;
+    const s=clamp((a-low)/d,0,1),e=clamp((b-low)/d,0,1);
+    const x=p[0]+(q[0]-p[0])*s,y=p[1]+(q[1]-p[1])*s;
+    if(!started){ctx.moveTo(x,y);started=true}
+    ctx.lineTo(p[0]+(q[0]-p[0])*e,p[1]+(q[1]-p[1])*e);
+   }
+   return started;
+  }
+  function clear(){
+   ctx.setTransform(1,0,0,1,0,0);
+   ctx.clearRect(0,0,896,504);
+  }
+  function draw(lx,ly,rx,ry,phase,intensity){
+   clear();
+   if(intensity<.015)return;
+   const scale=(rx-lx)/172,midX=(lx+rx)/2,midY=(ly+ry)/2;
+   ctx.setTransform(scale,0,0,scale,midX-446*scale,midY-223*scale);
+   ctx.lineCap='round';ctx.lineJoin='round';
+   for(const route of routes){
+    const p=((phase-route.delay)%1+1)%1;
+    const lead=p*1.75-.18,tail=lead-.54;
+    // A faint amber afterglow follows the travelling charge. Nothing is painted
+    // across the pupils or wings, and the brighter portions are narrow traces.
+    if(path(route,tail-.10,lead)){
+     ctx.globalAlpha=intensity*.28;ctx.lineWidth=7.0;
+     ctx.shadowColor='#ff6b12';ctx.shadowBlur=8*scale;ctx.strokeStyle='#e86c1a';ctx.stroke();
+     ctx.globalAlpha=intensity*.50;ctx.lineWidth=2.6;
+     ctx.shadowBlur=4*scale;ctx.strokeStyle='#ff9a36';ctx.stroke();
+     ctx.globalAlpha=intensity*.94;ctx.lineWidth=1.05;
+     ctx.shadowBlur=1.8*scale;ctx.strokeStyle='#ffe1a0';ctx.stroke();
+    }
+    // A small brighter leading edge makes the light travel rather than flash.
+    if(path(route,lead-.12,lead)){
+     ctx.globalAlpha=intensity*.70;ctx.lineWidth=1.35;
+     ctx.shadowBlur=5*scale;ctx.strokeStyle='#fff2c4';ctx.stroke();
+    }
+   }
+   ctx.globalAlpha=1;ctx.shadowBlur=0;
+  }
+  return {draw,clear};
+ }
+ const circuit=createCircuit();
+ const smooth=(a,b,v)=>{const t=clampEye((v-a)/(b-a),0,1);return t*t*(3-2*t)};
  function eyePulse(now){
   // Match the hero's 0.24 -> 1 -> 0.24 breathing light.
   const t=now/4000%1;
@@ -55,7 +144,7 @@
   style.opacity=String(openness*clampEye(.24+pulse*.60+beat*.22,0,1));
  }
  function hideEyeLight(){
-  cancelAnimationFrame(eyeFrame);eyeFrame=0;eyeLight.style.opacity='0';
+  cancelAnimationFrame(eyeFrame);eyeFrame=0;eyeLight.style.opacity='0';circuit.clear();
  }
  function filmEyes(now){
   eyeFrame=0;
@@ -66,6 +155,8 @@
   // The eyelids narrow at the peak; don't paint light across the closed eye.
   const openness=.20+.80*clampEye(Math.abs(t-2.91)/.26,0,1);
   lightEyes(...p,now,openness);
+  const energy=smooth(.95,1.55,t)*(1-smooth(3.55,4.45,t));
+  circuit.draw(...p,(t-1.55)/2,energy*(.88+beat*.12));
   eyeFrame=requestAnimationFrame(filmEyes);
  }
  // Warp the actual feather and pupil pixels with a continuous spatial field.
@@ -196,7 +287,9 @@
    const pulse=eyePulse(now);
    paintWings(now);
    paint(lookX,lookY,pulse);
-   lightEyes(428+12*lookX,223+4.5*lookY+.7*lookX,467+12*lookX,223+4.5*lookY-.7*lookX,now);
+   const eyes=[428+12*lookX,223+4.5*lookY+.7*lookX,467+12*lookX,223+4.5*lookY-.7*lookX];
+   lightEyes(...eyes,now);
+   circuit.draw(...eyes,now/4000,.62+beat*.20);
    owl.classList.add('guardian-tracking');
   }
   function wake(){if(available()&&!raf)raf=requestAnimationFrame(tick)}
