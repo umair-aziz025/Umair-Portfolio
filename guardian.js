@@ -109,7 +109,7 @@
   clearInterval(idleTimer);
   if(visible&&!calm.matches&&!document.hidden){
    perform();
-   idleTimer=setInterval(perform,11000);
+   idleTimer=setInterval(perform,18000);
   }
  }
  new IntersectionObserver(([entry])=>{

@@ -227,3 +227,35 @@ main > #awards .rail article button{height:100%}
  30%,65%{opacity:.85}
  48%{opacity:.3}
 }
+
+/* Full-body cinematic bow, independent of the stationary theme control. */
+@media(prefers-reduced-motion:no-preference){
+ .wings.in-view .guardian.guardian-display{animation:guardianApproach 3s cubic-bezier(.45,0,.25,1) both,soar 5.6s ease-in-out 3s infinite;transform-origin:50% 48%}
+ .guardian-display .guardian-head{animation:guardianBow 3s ease-in-out both,watchful 10s ease-in-out 3s infinite}
+ .guardian-display .lid{animation:guardianCloseEyes 3s ease-in-out both,blinkOwl 8.7s linear 3s infinite}
+ .guardian-display .pinion{animation:guardianWingDisplay 3s cubic-bezier(.42,0,.28,1) both,stroke 5.6s ease-in-out 3s infinite}
+}
+@keyframes guardianApproach{
+ 0%,100%{transform:translateY(0) scale(1)}
+ 24%{transform:translateY(-5%) scale(1.13)}
+ 43%{transform:translateY(-2%) scale(1.18)}
+ 64%{transform:translateY(5%) scale(1.12)}
+ 82%{transform:translateY(1%) scale(1.035)}
+}
+@keyframes guardianBow{
+ 0%,24%,100%{translate:0 0;scale:1}
+ 48%,64%{translate:0 3%;scale:1 .92}
+}
+@keyframes guardianCloseEyes{
+ 0%,24%,83%,100%{transform:translateY(-105%)}
+ 42%,64%{transform:translateY(0)}
+}
+@media(max-width:650px){
+ @keyframes guardianApproach{
+  0%,100%{transform:translateY(0) scale(1)}
+  24%{transform:translateY(-5%) scale(1.08)}
+  43%{transform:translateY(-2%) scale(1.12)}
+  64%{transform:translateY(5%) scale(1.08)}
+  82%{transform:translateY(1%) scale(1.025)}
+ }
+}
