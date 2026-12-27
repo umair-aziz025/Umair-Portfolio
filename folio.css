@@ -214,3 +214,10 @@ main > #awards .rail article button{height:100%}
 @media(max-width:860px){#research .helmet-art{max-width:265px}}
 @media(prefers-reduced-motion:no-preference){#research .helmet-art{animation:helmetTilt 4s ease-in-out infinite alternate paused}#research .fig.in-view .helmet-art{animation-play-state:running}}
 @media(prefers-reduced-motion:reduce){#research .helmet-fire{display:none}}
+
+/* Medal and ember overlay share the original float and screen composite. */
+#experience .medal-art{position:relative;width:100%;margin:1.5rem auto 0;mix-blend-mode:screen;pointer-events:none}
+#experience .medal-art img{margin:0;animation:none;mix-blend-mode:normal}
+#experience .medal-fire{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(100%,60.444svh);height:auto;aspect-ratio:16/9;mix-blend-mode:screen;filter:hue-rotate(var(--owl-tone,0deg));pointer-events:none;transition:filter .62s ease-in-out;mask-image:radial-gradient(ellipse 50% 50%,black 70%,transparent 99%)}
+@media(prefers-reduced-motion:no-preference){#experience .medal-art{animation:levitate 5s ease-in-out infinite alternate paused}#experience .medal-art.in-view{animation-play-state:running}}
+@media(prefers-reduced-motion:reduce){#experience .medal-fire{display:none}}
