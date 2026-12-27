@@ -130,42 +130,19 @@
 @keyframes helmetTilt{from{translate:0 6px;rotate:-2deg}to{translate:0 -10px;rotate:2deg}}
 @keyframes sheen{55%,100%{transform:translateX(100%)}}
 
-/* Keep the hit area stationary as the owl moves. */
-#contact .wings{position:relative;margin-inline:auto;width:min(86vw,73svh,1000px);mask-image:none}
+/* The resting frame and the film share identical framing. The theme hit area
+   stays fixed; the motion is entirely within the rendered owl footage. */
+#contact .wings{position:relative;margin-inline:auto;width:min(86vw,73svh,1000px);aspect-ratio:1817/866;mask-image:none}
+#contact .wings > :is(img,.guardian-film){position:absolute;display:block;width:112%;height:auto;max-width:none;aspect-ratio:16/9;object-fit:contain;top:50%;left:-6%;transform:translateY(-50%);pointer-events:none}
+#contact .wings .guardian-film{opacity:0}
+#contact .wings.guardian-playing .guardian-film{opacity:1}
+#contact .wings.guardian-playing > img{opacity:0}
 #contact .wings .owl-glow{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:auto;animation:none}
 #contact .wings .owl-glow:focus-visible{outline:2px solid #ff9138;outline-offset:-10px;border-radius:50%}
-.guardian{display:none}
-@media(prefers-reduced-motion:no-preference){
- .rigged img{visibility:hidden}
- .rigged .guardian{display:block}
- .guardian,.guardian span{display:block;position:absolute;pointer-events:none}
- .guardian,.pinion,.guardian-head,.rim{inset:0}
- .plumage{background:url(assets/flight.webp) no-repeat}
- .guardian{--bass:0;animation:soar 5.6s ease-in-out infinite}
- .pinion{animation:stroke 5.6s ease-in-out infinite;transition:rotate .75s,scale .8s}
- .tip{animation:flexTip 5.6s ease-in-out infinite}
- .guardian.alert .pinion{rotate:calc(var(--side)*2.8deg);scale:1.045 1}
- .guardian-head{transform-origin:50% 48%;transition:transform .32s ease-out;animation:watchful 10s ease-in-out infinite}
- .iris{width:1.65%;height:2.75%;top:42.45%;translate:-50% -50%;border-radius:50%;background:#ff8c16;box-shadow:0 0 9px #ff7e00;overflow:hidden}
- .iris{clip-path:polygon(0 0,100% 48%,100% 100%,0 100%)}
- .iris.right{clip-path:polygon(0 48%,100% 0,100% 100%,0 100%)}
- .iris:before{content:"";position:absolute;inset:0;background:#fff8a6;opacity:calc(.1 + var(--bass)*.85)}
- .pupil{inset:12% 22%;border-radius:50%;background:radial-gradient(circle at 65% 27%,#fff 10%,#2a1103 22%,#090401 75%);transform:translate(var(--look,0%),var(--nod,0%));transition:transform .18s}
- .lid{inset:-5%;background:#251b14;animation:blinkOwl 8.7s infinite}
- .guardian.alert .iris{box-shadow:0 0 5px #fff69a,0 0 14px 3px #ff7500}
- .cinder{height:3px;width:3px;border-radius:50%;background:#ffe99d;box-shadow:0 0 5px 1px #ff7818;animation:loft linear infinite}
- .wings:not(.in-view) :is(.guardian,.guardian span){animation-play-state:paused}
- .wings.in-view .guardian{animation:awaken 1.45s cubic-bezier(.22,.74,.19,1) both,soar 5.6s ease-in-out infinite}
- .wings.in-view .iris{animation:openEyes 1.4s both}
+@media(prefers-reduced-motion:reduce){
+ #contact .wings.guardian-playing .guardian-film{opacity:0}
+ #contact .wings.guardian-playing > img{opacity:1}
 }
-@keyframes awaken{from{opacity:.16;scale:.83;translate:0 9%}to{opacity:1;scale:1;translate:0 0}}
-@keyframes openEyes{0%,28%{scale:1 .03}65%{scale:1 1.2}100%{scale:1}}
-@keyframes soar{50%{transform:translateY(-3%)}}
-@keyframes stroke{0%,100%{transform:rotate(calc(var(--side)*1.8deg))}52%{transform:rotate(calc(var(--side)*-4deg)) rotateX(14deg)}}
-@keyframes flexTip{0%,100%{rotate:calc(var(--side)*var(--flex))}57%{rotate:calc(-1*var(--side)*var(--flex))}}
-@keyframes watchful{0%,45%,100%{rotate:0deg}25%{rotate:-2deg}72%{rotate:2.4deg}}
-@keyframes blinkOwl{0%,40%,43%,90%,93%,100%{transform:translateY(-105%)}41.3%,91.4%{transform:translateY(0)}}
-@keyframes loft{0%,100%{opacity:0}25%{opacity:.9}100%{transform:translate(calc(var(--side)*-32px),-64px) scale(.3)}}
 
 /* Standalone pages share the same navigation, sound and Contact artwork. */
 main > :is(#experience,#skills,#highlights,#awards,#writeups){margin-block:0;padding-block:calc(var(--head) + clamp(32px,4vw,72px)) 38px;scroll-margin-top:0;border-top:none}
@@ -209,53 +186,3 @@ main > #awards .rail article button{height:100%}
 }
 @media(prefers-reduced-motion:reduce){#nav-more-toggle span{transition:none}}
 
-/* Guardian display: feather artwork supplies its own natural rim lighting. */
-@media(prefers-reduced-motion:no-preference){
- .guardian .rim{display:none}
- .guardian-display .pinion{animation:guardianWingDisplay 3.8s cubic-bezier(.42,0,.28,1) both,stroke 5.6s ease-in-out 3.8s infinite}
- .guardian-display .iris:before{animation:guardianEyePulse 3.8s ease-in-out both}
- .guardian-display .cinder{filter:brightness(1.4)}
-}
-@keyframes guardianWingDisplay{
- 0%,100%{transform:rotate(calc(var(--side)*1.8deg))}
- 22%{transform:rotate(calc(var(--side)*-5deg)) scale(1.025)}
- 48%{transform:rotate(calc(var(--side)*5deg)) scale(.985,1.025)}
- 72%{transform:rotate(calc(var(--side)*-3deg))}
-}
-@keyframes guardianEyePulse{
- 0%,100%{opacity:.1}
- 30%,65%{opacity:.85}
- 48%{opacity:.3}
-}
-
-/* Full-body cinematic bow, independent of the stationary theme control. */
-@media(prefers-reduced-motion:no-preference){
- .wings.in-view .guardian.guardian-display{animation:guardianApproach 3s cubic-bezier(.45,0,.25,1) both,soar 5.6s ease-in-out 3s infinite;transform-origin:50% 48%}
- .guardian-display .guardian-head{animation:guardianBow 3s ease-in-out both,watchful 10s ease-in-out 3s infinite}
- .guardian-display .lid{animation:guardianCloseEyes 3s ease-in-out both,blinkOwl 8.7s linear 3s infinite}
- .guardian-display .pinion{animation:guardianWingDisplay 3s cubic-bezier(.42,0,.28,1) both,stroke 5.6s ease-in-out 3s infinite}
-}
-@keyframes guardianApproach{
- 0%,100%{transform:translateY(0) scale(1)}
- 24%{transform:translateY(-5%) scale(1.13)}
- 43%{transform:translateY(-2%) scale(1.18)}
- 64%{transform:translateY(5%) scale(1.12)}
- 82%{transform:translateY(1%) scale(1.035)}
-}
-@keyframes guardianBow{
- 0%,24%,100%{translate:0 0;scale:1}
- 48%,64%{translate:0 3%;scale:1 .92}
-}
-@keyframes guardianCloseEyes{
- 0%,24%,83%,100%{transform:translateY(-105%)}
- 42%,64%{transform:translateY(0)}
-}
-@media(max-width:650px){
- @keyframes guardianApproach{
-  0%,100%{transform:translateY(0) scale(1)}
-  24%{transform:translateY(-5%) scale(1.08)}
-  43%{transform:translateY(-2%) scale(1.12)}
-  64%{transform:translateY(5%) scale(1.08)}
-  82%{transform:translateY(1%) scale(1.025)}
- }
-}
