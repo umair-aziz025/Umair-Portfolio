@@ -190,7 +190,36 @@
    if(Number.isInteger(u.public_repos))$('#stats').textContent=u.public_repos+' public repos  /  '+u.followers+' followers';
   }catch{/* The profile link remains available offline. */}
  }
- all('.railnav button').forEach((b,i)=>b.onclick=()=>$('.rail').scrollBy({left:(i?1:-1)*($('.rail article').offsetWidth+16),behavior:reduced.matches?'instant':'smooth'}));
+ const rail=$('.rail'), [prevAward,playAward,nextAward]=all('.railnav button');
+ let pausedAwards=reduced.matches, railVisible=false, awardTimer;
+ function scheduleAward(){
+  clearTimeout(awardTimer);
+  if(pausedAwards||!railVisible||document.hidden||$('dialog[open]')||rail.querySelector(':focus-visible'))return;
+  awardTimer=setTimeout(()=>{if(!document.querySelector('dialog[open]'))moveAward(1)},5000);
+ }
+ function moveAward(dir){
+  const end=rail.scrollWidth-rail.clientWidth;
+  const step=rail.children[1].offsetLeft-rail.children[0].offsetLeft;
+  const left=dir>0 && rail.scrollLeft>=end-2?0:dir<0 && rail.scrollLeft<2?end:rail.scrollLeft+step*dir;
+  rail.scrollTo({left,behavior:reduced.matches?'instant':'smooth'});
+  scheduleAward();
+ }
+ function setAwardPause(value){
+  pausedAwards=value;
+  playAward.textContent=value?'▶':'Ⅱ';
+  playAward.setAttribute('aria-label',value?'Play awards':'Pause awards');
+  scheduleAward();
+ }
+ prevAward.onclick=()=>moveAward(-1);
+ nextAward.onclick=()=>moveAward(1);
+ playAward.onclick=()=>setAwardPause(!pausedAwards);
+ setAwardPause(reduced.matches);
+ reduced.addEventListener('change',()=>setAwardPause(reduced.matches));
+ new IntersectionObserver(([entry])=>{railVisible=entry.isIntersecting;scheduleAward()},{threshold:.2}).observe(rail);
+ for(const event of ['scroll','focusin','focusout'])rail.addEventListener(event,()=>queueMicrotask(scheduleAward),{passive:true});
+ document.addEventListener('visibilitychange',scheduleAward);
+ document.addEventListener('close',scheduleAward,true);
+ document.addEventListener('toggle',e=>{if(e.target.matches('dialog'))scheduleAward()},true);
  // Keep the credential names and evidence links in the page as the source of truth.
  const award=$('#award'),entries=all('.rail article'),control=all('.awardControls button');
  const insignia=['book','chat','code','terminal','trophy','grid','layers','terminal','code','document'];
@@ -251,10 +280,12 @@
   study.scrollTop=0;study.querySelector('.dismiss').focus()
  }
  all('[data-study]').forEach(b=>b.onclick=()=>show(b.dataset.study));
- const sections={home:'Home',projects:'Projects',research:'Research paper',about:'About me',experience:'Full-stack experience',balance:'AI Balance Assist',dukaan:'Dukaan Saathi',nazar:'NazarSaathi',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
+ const sections={home:'Home',projects:'Projects',research:'Research paper',about:'About me',experience:'Full-stack experience',balance:'AI Balance Assist',dukaan:'Dukaan Saathi',nazar:'NazarSaathi',skills:'Skills & tools',highlights:'Competition highlights',awards:'Awards & certifications',writeups:'CTF write-ups',contact:'Contact'};
  const jump=k=>{
   revealProject(k);
-  $('#'+k).scrollIntoView({behavior:'instant'});
+  const target=$('#'+k);
+  if(target.closest('[hidden]') || target.matches('.separate'))location.hash=k;
+  else target.scrollIntoView({behavior:'instant'});
   if(k==='home')window.dispatchEvent(new Event('portfolio:home'));
  };
  const actions=[...Object.entries(sections).map(([k,v])=>[v,()=>jump(k)]),...Object.keys(stories).map(id=>[stories[id][0]+' · Case study',()=>show(id)]),['Project index',()=>$('.open-index').click()],['Download CV',()=>$('.hero a[download]').click()],['Terminal',()=>palette(true)]];

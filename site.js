@@ -17,13 +17,44 @@
   const sound = one('#sound');
   const modal = one('#index');
   const filters = all('[data-filter]');
+  // A hash identifies the current view, including its own Contact anchor.
+  const pages = all('main > .separate');
+  const landing = all('main > section:not(.separate):not(#contact)');
+  const title = document.title;
+  const names = {experience:'Experience & education', skills:'Skills & tools',
+    highlights:'Competition highlights', awards:'Awards & certifications', writeups:'CTF write-ups'};
+  let view;
+  function route(){
+    const [id,sub] = location.hash.slice(1).split('/');
+    const page = pages.find(el=>el.id===id);
+    const next = page?.id || 'home';
+    const changed = view!==next;
+    if(changed){
+      view=next;
+      for(const el of landing)el.hidden=!!page;
+      for(const el of pages)el.hidden=el!==page;
+      document.title=page?names[view]+' — Umair Aziz':title;
+      for(const a of all('.contact-button,.mobile-contact'))a.href=page?'#'+view+'/contact':'#contact';
+      one('footer a:last-child').href='#'+view;
+      window.dispatchEvent(new Event('portfolio:view'));
+    }
+    if(page && sub==='contact')one('#contact').scrollIntoView({behavior:changed?'instant':'auto'});
+    else if(page)window.scrollTo({top:0,behavior:changed?'instant':'auto'});
+    else if(changed){
+      const target=document.getElementById(id);
+      if(!page && target)target.scrollIntoView({behavior:'instant'});
+      else window.scrollTo({top:0,behavior:'instant'});
+    }
+    update();
+  }
+  window.addEventListener('hashchange',route);
   let tracking = false;
   let current;
   function markSection() {
     const scroll = window.scrollY;
     header.classList.toggle('dark', scroll > 42);
     sound.classList.toggle('compact', scroll > 70);
-    const id = anchors.reduce((last, el) => el.getBoundingClientRect().top <= window.innerHeight * .45 ? el.id : last,'home');
+    const id = view!=='home'?view:anchors.filter(el=>!el.hidden).reduce((last, el) => el.getBoundingClientRect().top <= window.innerHeight * .45 ? el.id : last,'home');
     if (id !== current) {
       links.forEach(a => {
         if (a.hash === '#' + id) a.setAttribute('aria-current','location');
@@ -42,6 +73,7 @@
   window.addEventListener('scroll',update,{passive:true});
   window.addEventListener('resize',update);
   window.addEventListener('pageshow',update);
+  route();
   markSection();
 
   function openNav(open) {

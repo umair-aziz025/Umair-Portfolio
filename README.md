@@ -11,11 +11,11 @@
   <img alt="Responsive" src="https://img.shields.io/badge/Design-Responsive-34d399?style=for-the-badge" />
   <img alt="Build" src="https://img.shields.io/badge/Build-Not_Required-64748b?style=for-the-badge" />
   <img alt="Web Audio API" src="https://img.shields.io/badge/Web_Audio-Beat_Reactive-FF9138?style=for-the-badge" />
-  <a href="https://umair-portfolio-gamma-lyart.vercel.app/"><img alt="Live on Vercel" src="https://img.shields.io/badge/Vercel-Live-16191D?style=for-the-badge&logo=vercel" /></a>
+  <a href="https://www.umairazizlabs.com/"><img alt="Live on Vercel" src="https://img.shields.io/badge/Vercel-Live-16191D?style=for-the-badge&logo=vercel" /></a>
 </p>
 
 <p align="center">
-  <a href="https://umair-portfolio-gamma-lyart.vercel.app/"><strong>Open portfolio</strong></a> ·
+  <a href="https://www.umairazizlabs.com/"><strong>Open portfolio</strong></a> ·
   <a href="Umair-Aziz-CV.pdf">One-page CV</a> ·
   <a href="https://ctf-writeups-webb.vercel.app/">CTF write-ups</a> ·
   <a href="https://www.linkedin.com/in/umairaziz001/">LinkedIn</a> ·
@@ -28,19 +28,11 @@ The mechanical owl opens a tour of my security projects, published computer visi
 
 ## 🎬 Portfolio walkthrough
 
-```mermaid
-flowchart TD
-  A[Mechanical owl and signature] --> B[Selected projects]
-  B --> C[Research and published paper]
-  B --> D[Case studies and project index]
-  D --> C
-  C --> E[About and full-stack experience]
-  E --> F[Skills and interactive map]
-  F --> G[Highlights and credentials]
-  G --> H[CTF write-ups]
-  H --> I[Contact]
-  I -->|Back to top| A
-```
+Home brings together the opening owl, selected projects, research and About Me. Each of the following views has its own link and ends with the interactive Contact owl.
+
+[Experience and education](https://www.umairazizlabs.com/#experience) · [Skills and tools](https://www.umairazizlabs.com/#skills) · [Competition highlights](https://www.umairazizlabs.com/#highlights) · [Awards and certifications](https://www.umairazizlabs.com/#awards) · [CTF write-ups](https://www.umairazizlabs.com/#writeups)
+
+The awards carousel advances every five seconds while in view. Swipe or use the arrows to browse manually. Opening a credential pauses the carousel. Reduced motion starts it paused.
 
 ## 🦉 Controls and interactions
 
@@ -51,7 +43,7 @@ flowchart TD
 | Hover over text or tap it | Play a short glitch on the hero name, paragraph, button or footer label. Section headings stay still as their signatures appear once. |
 | Select **Home**, the signature logo or **Back to top** | Replay the intro when the hero reaches the top. Scrolling down and back into the resting owl also triggers a replay. |
 | Stay on the hero | The owl replays after 15 seconds at rest. Hidden tabs, open menus and dialogs reset the timer. |
-| Refresh | Restart at the hero. Opening a direct link such as [Skills](https://umair-portfolio-gamma-lyart.vercel.app/#skills) still takes you to that section. |
+| Refresh | Keep the current view. Opening a direct link such as [Skills](https://www.umairazizlabs.com/#skills) still takes you to that section. |
 | Press **Ctrl + K** or **⌘ + K** | Search for sections, case studies and actions. |
 | Press the backtick key <kbd>&#96;</kbd> or select **Terminal** | Open the local portfolio terminal. Try `help`, `whoami`, `ls`, `owl` or `flag`. |
 | Select a skill or achievement | See related project work or open a detailed award view. |
@@ -87,7 +79,7 @@ The soundtrack is credited to ToFik DJ. If you fork this portfolio, replace the 
 | [RAGShield](https://github.com/umair-aziz025/RAGShield) | Tests retrieval pipelines for prompt injection and data exposure. | React, TypeScript, Vite |
 | [Pentest Audit Trail](https://github.com/umair-aziz025/pentest-audit-trail) | Lets reviewers verify exported evidence against signed records. | Ethereum, IPFS, SQLite |
 | [PhishGuard Learn](https://github.com/umair-aziz025/phishguard-learn) | Teaches phishing recognition through interactive lessons. | React, TypeScript, Node.js |
-| [Safety Compliance Detection](https://umair-portfolio-gamma-lyart.vercel.app/#research) | Tracks workers and matches protective equipment to each individual. | Python, YOLOv8l, Flask, PostgreSQL |
+| [Safety Compliance Detection](https://www.umairazizlabs.com/#research) | Tracks workers and matches protective equipment to each individual. | Python, YOLOv8l, Flask, PostgreSQL |
 | [Dukaan Saathi](https://github.com/umair-aziz025/dukaan-saathi) | Supports multilingual orders and inventory updates for local shops. | React Native, Firebase, voice recognition |
 | [AI Balance Assist](https://github.com/umair-aziz025/berg-balance-ai) | Helps physiotherapists review movement and compare visits. | React Native, MoveNet, Express, Firebase |
 | [NazarSaathi](https://github.com/umair-aziz025/NazarSaathi) | Reads text and describes nearby objects in English or Urdu. | Object detection, OCR |
@@ -98,13 +90,13 @@ The soundtrack is credited to ToFik DJ. If you fork this portfolio, replace the 
 
 My first-author paper combines equipment detection, worker tracking and a dashboard for reviewing safety records. The model achieved **0.928 mAP@0.5** and a **peak F1 of 0.94**.
 
-- [About](https://umair-portfolio-gamma-lyart.vercel.app/#about) covers my transition from pre-medical studies to IT, my university gold medal and my rank of 1st among 101 students.
-- [Highlights](https://umair-portfolio-gamma-lyart.vercel.app/#highlights) includes the NYLP AI Hackathon, ZeroTrace CTF, OffSec competitions and professional credentials.
-- [Field notes](https://umair-portfolio-gamma-lyart.vercel.app/#writeups) links to my CTF archive covering cryptography, forensics, reverse engineering and web security.
+- [About](https://www.umairazizlabs.com/#about) covers my transition from pre-medical studies to IT. [Experience](https://www.umairazizlabs.com/#experience) covers my career and university results.
+- [Highlights](https://www.umairazizlabs.com/#highlights) includes the NYLP AI Hackathon, ZeroTrace CTF, and OffSec competitions.
+- [Field notes](https://www.umairazizlabs.com/#writeups) links to my CTF archive covering cryptography, forensics, reverse engineering and web security.
 
 ## ⚙️ Motion and performance
 
-The opening owl uses scroll-aware frame playback. Contact follows the archive directly and displays a single owl with articulated feathers, cursor tracking and bass-reactive lighting. Reduced motion keeps the artwork still.
+The opening owl uses scroll-aware frame playback. Each view ends with Contact and displays a single owl with articulated feathers, cursor tracking and bass-reactive lighting. Reduced motion keeps the artwork still.
 
 Selected work shows three projects on desktop, two on tablets and one on phones. It advances one card after five seconds in view. Use the arrows, swipe or pause playback. Reduced motion starts the carousel paused.
 
@@ -148,7 +140,7 @@ flowchart LR
   D --> E[Verify media and controls]
 ```
 
-The GitHub repository is connected to [Vercel production](https://umair-portfolio-gamma-lyart.vercel.app/). Keep the repository root as the publishing directory. When changing a versioned stylesheet or script, update its query string in `index.html` so visitors load the latest version.
+The GitHub repository is connected to [Vercel production](https://www.umairazizlabs.com/). Keep the repository root as the publishing directory. When changing a versioned stylesheet or script, update its query string in `index.html` so visitors load the latest version.
 
 ## 🧪 Release checklist
 
@@ -163,4 +155,4 @@ The GitHub repository is connected to [Vercel production](https://umair-portfoli
 
 **Umair Aziz** · Mirpur, Azad Jammu & Kashmir, Pakistan
 
-For application security work, AI research or collaboration, [connect on LinkedIn](https://www.linkedin.com/in/umairaziz001/) or [visit the portfolio](https://umair-portfolio-gamma-lyart.vercel.app/#contact).
+For application security work, AI research or collaboration, [connect on LinkedIn](https://www.linkedin.com/in/umairaziz001/) or [visit the portfolio](https://www.umairazizlabs.com/#contact).

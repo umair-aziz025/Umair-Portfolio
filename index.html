@@ -6,10 +6,9 @@
 <script>
   // Reset only reloads, before the owl intro checks the URL and scroll offset.
   const navigationType = performance.getEntriesByType('navigation')[0]?.type;
-  if (navigationType === 'reload' || (!navigationType && performance.navigation?.type === 1)) {
+  if (!location.hash && (navigationType === 'reload' || (!navigationType && performance.navigation?.type === 1))) {
     const restoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
-    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
     window.addEventListener('pageshow', () => {
       requestAnimationFrame(() => {
         window.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -24,12 +23,12 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <link rel="preload" as="image" href="assets/hunter.webp" fetchpriority="high">
 <link rel="preload" as="font" href="assets/type/mrs-saint-delafield.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=palette32">
-<script src="motion.js?v=static29" defer></script>
-<script src="site.js?v=select25" defer></script>
-<script src="guardian.js?v=guardian33" defer></script>
-<script src="studio.js?v=palette32" defer></script>
-<link rel="stylesheet" href="folio.css?v=guardian33">
+<link rel="stylesheet" href="styles.css?v=views34">
+<script src="motion.js?v=views34" defer></script>
+<script src="site.js?v=views34" defer></script>
+<script src="guardian.js?v=views34" defer></script>
+<script src="studio.js?v=views34" defer></script>
+<link rel="stylesheet" href="folio.css?v=views34">
 </head>
 <body>
 <div id="curtain" aria-hidden="true"><img src="assets/mark.svg" alt=""><i></i></div>
@@ -55,7 +54,10 @@
     <a href="#projects"><span>Projects</span></a>
     <a href="#research"><span>Research</span></a>
     <a href="#about"><span>About</span></a>
+    <a href="#experience"><span>Experience</span></a>
     <a href="#skills"><span>Skills</span></a><a href="#highlights"><span>Highlights</span></a>
+    <a href="#awards"><span>Awards</span></a>
+    <a href="#writeups"><span>CTF</span></a>
     <a href="#contact" class="mobile-contact"><span>Contact</span></a>
   </nav>
   <button id="launch" aria-haspopup="dialog" title="Open terminal (backtick)"><span aria-hidden="true">&gt;_ </span>Terminal</button><button id="quick" aria-label="Commands and terminal" title="Commands (Ctrl or ⌘ K)">Ctrl K</button><a class="contact-button" href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span class="action-text">Get in <span class="pen">touch</span></span></a>
@@ -166,10 +168,13 @@
     <div><h2>One more <span class="ink">question.</span></h2>
       <p>I have a terrible habit of telling myself I’ll go to sleep as soon as I figure out why something isn’t working. Which would be perfectly reasonable if I knew when to stop asking questions.</p>
       <p>I studied pre-medical subjects before switching to IT. These days I build web and mobile apps, then spend a surprising amount of time looking for the things I might have missed.</p>
-      <a class="textlink" href="#experience">Explore my experience ↓</a>
+      <a class="textlink" href="#experience">Explore my experience →</a>
     </div>
   </div>
-  <div id="experience" class="history"><div><h3>Experience &amp; <span class="ink">education</span></h3>
+</section>
+<section id="experience" class="frame folio separate">
+  <div class="label">04 &nbsp; / &nbsp; Background</div>
+  <div class="history"><div><h3>Experience &amp; <span class="ink">education</span></h3>
     <img loading="lazy" class="artifact medal" src="media/08.webp" alt="University gold medal illustration"></div>
     <div class="timeline">
       <article><small>2026 – present</small><h4>AI engineering</h4><p>I work on AI assistants, document search and computer vision. My projects include RAGShield and AI Balance Assist.</p></article>
@@ -180,8 +185,8 @@
   </div>
 <dl class="numbers"><div><dt>CGPA</dt><dd data-count="3.80">3.80<small> / 4.00</small></dd></div><div><dt>Cohort rank</dt><dd data-count="1">1<small> / 101</small></dd></div><div><dt>Aggregate</dt><dd data-count="86.57">86.57<small>%</small></dd></div></dl>
 <div class="source"><a href="https://github.com/umair-aziz025">github.com/umair-aziz025 ↗</a><span id="stats">42 public repos · 38 followers (Dec 2026)</span></div></section>
-<div class="frame skills" id="skills">
-    <div><div class="label">04 &nbsp; / &nbsp; Toolbox</div><h2>Skills &amp; <span class="ink">tools</span></h2><div id="orbit"><img loading="lazy" alt="" class="artifact core" src="media/09.webp"><div class="spokes"><svg class="network" aria-hidden="true" viewBox="0 0 100 100"></svg></div></div></div>
+<div class="frame skills separate" id="skills">
+    <div><div class="label">05 &nbsp; / &nbsp; Toolbox</div><h2>Skills &amp; <span class="ink">tools</span></h2><div id="orbit"><img loading="lazy" alt="" class="artifact core" src="media/09.webp"><div class="spokes"><svg class="network" aria-hidden="true" viewBox="0 0 100 100"></svg></div></div></div>
     <div class="skill-list"><div id="skilldetail" aria-live="polite" aria-atomic="true"></div>
       <details open><summary>Security</summary><p>Web, API, mobile and Active Directory penetration testing, malware analysis and reverse engineering.</p><div class="tech">Burp Suite · Wireshark · Ghidra · radare2</div></details>
       <details><summary>AI &amp; computer vision</summary><p>Machine learning, object detection and tracking, and optical character recognition.</p><div class="tech">Python · MediaPipe · YOLOv8l · TensorFlow.js</div></details>
@@ -189,10 +194,10 @@
     </div>
   </div>
 
-<section id="highlights" class="highlights" aria-labelledby="wins-title">
+<section id="highlights" class="highlights separate" aria-labelledby="wins-title">
   <div class="frame record">
     <div class="record-intro">
-      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>05 &nbsp; / &nbsp; Recognition</div>
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>06 &nbsp; / &nbsp; Recognition</div>
       <h2 id="wins-title">Competition <span class="ink">highlights</span></h2><img loading="lazy" alt="" class="artifact prize" src="media/10.webp">
       <p>Open an event to read my notes from the competition.</p>
       <a class="btn" href="https://ctf-writeups-webb.vercel.app/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="action-text">Read CTF <span class="pen">write-ups</span></span></a>
@@ -202,16 +207,16 @@
 <a href="https://www.linkedin.com/posts/umairaziz001_a-little-late-to-post-but-still-riding-the-ugcPost-7407715571888209920-dpyB/" target="_blank" rel="noopener noreferrer" aria-label="OffSec Echo Response, The Gauntlet · Season 1, 5th globally. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>OffSec Echo Response</h3><span>5th globally · The Gauntlet · Season 1</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
 <a href="https://www.linkedin.com/posts/umairaziz001_well-life-has-been-incredibly-busy-over-ugcPost-7452510300194476033-Yx6_/" target="_blank" rel="noopener noreferrer" aria-label="OffSec Arctic Howl, The Gauntlet · Season 2, winner. See LinkedIn post"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><div><h3>OffSec Arctic Howl</h3><span>The Gauntlet · Season 2</span></div><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a></div>
   </div>
-<div class="frame credentials"><h3>Awards &amp; <span class="ink">certifications</span></h3><div class="rail">
+</section>
+<div class="frame credentials separate" id="awards"><div class="label">07 &nbsp; / &nbsp; Credentials</div><h3>Awards &amp; <span class="ink">certifications</span></h3><div class="rail">
 <article><small>MUST · 2025</small>University Gold Medal<br><span>BS IT · First among 101 students</span></article>
 <article><small>Research · October 2026</small>Best Presenter Award<br><span>Intelligent Computing, Data Science and Autonomous Systems · MUST</span></article>
 <article><small>NYLP AI Hackathon · 2026</small>Top 10 · Dukaan Saathi<br><span>Team lead · WadiNova</span></article>
 <article><small>OffSec · The Gauntlet</small>Echo Response<br><span>5th globally · Season 1</span></article>
 <article><small>OffSec · The Gauntlet</small>Arctic Howl<br><span>Season 2 winner</span></article>
 <article><small>Google</small>Cybersecurity Professional Certificate</article><article><small>IBM</small>Cybersecurity Analyst Specialization</article><article><small>RedTeam Leaders</small>Certified Threat Hunting &amp; IR I</article><article><small>CyberWarFare Labs</small>Certified Cyber Security Analyst</article><article><small>CSI Linux</small>Certified Investigator</article></div>
-<div class="railnav"><button aria-label="Previous credential">←</button><button aria-label="Next credential">→</button></div></div>
-<div class="frame logbook" id="writeups"><div class="label">06 &nbsp; / &nbsp; Field notes</div><h2>CTF <span class="ink">write-ups</span></h2><p>Walk through the evidence, commands and reasoning behind solutions in cryptography, forensics, reverse engineering and web security.</p><a class="btn primary" href="https://ctf-writeups-webb.vercel.app/"><span class="action-text">Read the <span class="pen">archive</span> ↗</span></a> <button class="btn" id="shell"><span class="action-text">Open <span class="pen">terminal</span> &gt;_</span></button></div>
-</section>
+<div class="railnav"><button aria-label="Previous credential">←</button><button aria-label="Pause awards" class="award-play">Ⅱ</button><button aria-label="Next credential">→</button></div></div>
+<div class="frame logbook separate" id="writeups"><div class="label">08 &nbsp; / &nbsp; Field notes</div><h2>CTF <span class="ink">write-ups</span></h2><p>Walk through the evidence, commands and reasoning behind solutions in cryptography, forensics, reverse engineering and web security.</p><a class="btn primary" href="https://ctf-writeups-webb.vercel.app/"><span class="action-text">Read the <span class="pen">archive</span> ↗</span></a> <button class="btn" id="shell"><span class="action-text">Open <span class="pen">terminal</span> &gt;_</span></button></div>
 <section class="contact" id="contact" aria-labelledby="connect-title">
   <div class="wings"><img src="assets/flight.webp" width="1817" height="866" alt=""><button type="button" class="owl-glow" aria-label="Change website theme" aria-pressed="false"></button></div>
   <div class="frame closing">

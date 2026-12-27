@@ -51,8 +51,6 @@
 #highlights{padding-bottom:0}
 .honors a,.rail article{background:linear-gradient(115deg,color-mix(in srgb,var(--warm) 6%,transparent),transparent);border:1px solid var(--line);border-radius:14px;padding:22px}
 .honors a+a{margin-top:12px}
-#highlights .logbook{margin-bottom:0;padding-block:clamp(30px,3vw,48px) 0;scroll-margin-top:var(--head)}
-#highlights :is(.logbook,.credentials){margin-top:clamp(46px,5vw,76px)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .work,.visual>*{transition:scale .38s,border-color .38s,translate .38s}
  .work:hover{border-color:var(--gold);translate:0 -4px}
@@ -89,7 +87,6 @@
 .rail article{padding:0;overflow:hidden;flex-basis:min(100%,max(30%,280px))}
 .rail article button{border:none}
 .rail article:hover{border-color:var(--warm)}
-#highlights .credentials h3{line-height:1.3}
 #orbit button[aria-pressed=true]{background:var(--warm);color:var(--ink)}
 @media(max-width:375px){#orbit{width:100%}#orbit button{font-size:.66rem;padding-inline:5px}}
 
@@ -171,3 +168,29 @@
 @keyframes watchful{0%,45%,100%{rotate:0deg}25%{rotate:-2deg}72%{rotate:2.4deg}}
 @keyframes blinkOwl{0%,40%,43%,90%,93%,100%{transform:translateY(-105%)}41.3%,91.4%{transform:translateY(0)}}
 @keyframes loft{0%,100%{opacity:0}25%{opacity:.9}100%{transform:translate(calc(var(--side)*-32px),-64px) scale(.3)}}
+
+/* Standalone pages share the same navigation, sound and Contact artwork. */
+main > :is(#experience,#skills,#highlights,#awards,#writeups){margin-block:0;padding-block:calc(var(--head) + clamp(32px,4vw,72px)) 38px;scroll-margin-top:0;border-top:none}
+main > #experience .history{margin-top:22px}
+main > #experience .history h3,main > #awards h3,main > #writeups h2{font:600 clamp(2.3rem,5vw,5.8rem)/1.16 var(--serif);letter-spacing:-.055em;margin:18px 0 36px}
+main > #awards .rail article{flex:0 0 calc((100% - 32px)/3)}
+main > #awards .rail article button{height:100%}
+#awards .railnav{display:flex;justify-content:flex-end;margin-top:12px}
+#awards .railnav button:is(:hover,:focus-visible){color:var(--warm);border-color:var(--warm)}
+#writeups p{max-width:58ch}
+#navigation{gap:clamp(12px,1.35vw,30px)}
+#navigation a{white-space:nowrap}
+@media(max-width:1450px){#quick{display:none}}
+@media(max-width:1080px){main > #awards .rail article{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:1200px){
+ .menu-open #sound{visibility:hidden}
+ #launch{margin-left:auto}
+ #navigation{display:none;position:absolute;top:100%;left:0;width:100%;height:calc(100dvh - var(--head));overflow:auto;background:var(--ink);padding:14px var(--gutter) 65px}
+ #navigation a,#navigation .mobile-contact{display:flex;font:500 1.4rem/1.4 var(--serif);letter-spacing:-.035em;border-bottom:1px solid var(--line);padding:11px 0}
+ .menu-open #navigation{display:block}
+ .menu{display:grid;align-content:center;gap:7px;justify-content:center;margin:0 -8px 0 14px;width:40px;height:44px}
+ .menu i{width:23px;height:1.5px;background:currentColor;transition:transform .3s}
+ .menu-open .menu i:first-child{transform:translateY(4.2px) rotate(45deg)}
+ .menu-open .menu i:last-child{transform:translateY(-4.2px) rotate(-45deg)}
+}
+@media(max-width:650px){main > #awards .rail article{flex-basis:100%}}

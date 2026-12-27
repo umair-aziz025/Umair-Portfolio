@@ -329,6 +329,11 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     atmosphere(t,scroll);
     for(const path of bursts)burst(path.x,path.y,path.radius,path.u);
     // Past the hero, only the atmosphere needs updating.
+    if(sections[0].hidden){
+      film.style.opacity=0;
+      opening=false;idleReplayAt=0;
+      return;
+    }
     const beyond=scroll>layout[0].end+h;
     const poses=[];
     for(let i=0;i<layout.length;i++){
@@ -394,6 +399,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   window.addEventListener('resize',()=>{
     if(!mobile || w!==document.documentElement.clientWidth)measure();
   });
+  window.addEventListener('portfolio:view',measure);
   window.addEventListener('pageshow',measure);
   document.fonts.ready.then(measure);
   if('ResizeObserver' in window) new ResizeObserver(measure).observe(document.querySelector('main'));
