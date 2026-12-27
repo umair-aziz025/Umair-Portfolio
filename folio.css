@@ -230,12 +230,12 @@ main > #awards .rail article button{height:100%}
 @media(prefers-reduced-motion:reduce){#highlights .trophy-fire{display:none}}
 
 /* A small molten current follows the existing owl mark, without affecting its link or spacing. */
-.bar .wordmark .mark-emblem{position:relative;display:block;flex:none;line-height:0}
-.bar .wordmark .mark-current{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:hidden;mask:url("assets/mark.svg") center/100% 100% no-repeat;filter:hue-rotate(var(--owl-tone,0deg));transition:filter .62s ease-in-out}
-.bar .wordmark .mark-trace{fill:none;stroke:#ffe9ba;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:23 110;stroke-dashoffset:24;opacity:0;filter:drop-shadow(0 0 1.3px #ff9b35)}
+.wordmark .mark-emblem{position:relative;display:block;flex:none;line-height:0}
+.wordmark .mark-current{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:hidden;mask:url("assets/mark.svg") center/100% 100% no-repeat;filter:hue-rotate(var(--owl-tone,0deg));transition:filter .62s ease-in-out}
+.wordmark .mark-trace{fill:none;stroke:#ffe9ba;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:23 110;stroke-dashoffset:24;opacity:0;filter:drop-shadow(0 0 1.3px #ff9b35)}
 @media(prefers-reduced-motion:no-preference){
- .bar .wordmark .mark-brow{animation:markCurrent 8.2s linear infinite}
- .bar .wordmark .mark-face{animation:markCurrent 8.2s linear .32s infinite}
+ .wordmark .mark-brow{animation:markCurrent 8.2s linear infinite}
+ .wordmark .mark-face{animation:markCurrent 8.2s linear .32s infinite}
 }
 @keyframes markCurrent{
  0%,6%{opacity:0;stroke-dashoffset:24}
@@ -245,4 +245,4 @@ main > #awards .rail article button{height:100%}
 }
 @media(min-width:761px) and (max-width:920px){.bar .wordmark .mark-emblem{display:none}}
 @media(max-width:510px){.bar .wordmark .mark-emblem{display:none}}
-@media(prefers-reduced-motion:reduce){.bar .wordmark .mark-current{display:none}}
+@media(prefers-reduced-motion:reduce){.wordmark .mark-current{display:none}}
