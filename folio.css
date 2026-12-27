@@ -194,3 +194,19 @@ main > #awards .rail article button{height:100%}
  .menu-open .menu i:last-child{transform:translateY(-4.2px) rotate(-45deg)}
 }
 @media(max-width:650px){main > #awards .rail article{flex-basis:100%}}
+
+/* Compact primary navigation disclosure. */
+#navigation .nav-more{position:relative}
+#nav-more-toggle{display:flex;align-items:center;gap:7px;padding:12px 0;color:var(--paper);font:inherit;font-size:.9375rem;white-space:nowrap}
+#nav-more-toggle:is(:hover,:focus-visible,[aria-expanded=true]),.nav-more:has(a[aria-current]) #nav-more-toggle{color:var(--warm)}
+#nav-more-toggle span{transition:transform .2s}
+#nav-more-toggle[aria-expanded=true] span{transform:rotate(180deg)}
+#nav-more-links[hidden]{display:none!important}
+#nav-more-links{position:absolute;top:100%;right:0;min-width:190px;padding:8px 16px;background:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 28px #0005}
+#navigation #nav-more-links a{display:flex;padding:10px 0}
+@media(max-width:1200px){
+ #nav-more-toggle{width:100%;justify-content:space-between;font:500 1.4rem/1.4 var(--serif);letter-spacing:-.035em;border-bottom:1px solid var(--line);padding:11px 0}
+ #nav-more-links{position:static;min-width:0;padding:0 0 0 18px;background:transparent;border:0;border-radius:0;box-shadow:none}
+ #navigation #nav-more-links a{font-size:1.15rem}
+}
+@media(prefers-reduced-motion:reduce){#nav-more-toggle span{transition:none}}

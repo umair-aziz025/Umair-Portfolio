@@ -76,7 +76,28 @@
   route();
   markSection();
 
+  const more = one('#nav-more-toggle');
+  const moreLinks = one('#nav-more-links');
+  function openMore(open) {
+    more.setAttribute('aria-expanded', String(open));
+    moreLinks.hidden = !open;
+  }
+  more.addEventListener('click', () => openMore(moreLinks.hidden));
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-more') || e.target.closest('#nav-more-links a')) openMore(false);
+  });
+  window.addEventListener('hashchange', () => openMore(false));
+  window.addEventListener('resize', () => openMore(false));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !moreLinks.hidden) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openMore(false);
+      more.focus();
+    }
+  });
   function openNav(open) {
+    if (!open) openMore(false);
     document.body.classList.toggle('menu-open',open);
     menu.setAttribute('aria-expanded',String(open));
     menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
