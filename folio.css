@@ -134,6 +134,8 @@
 @keyframes sheen{55%,100%{transform:translateX(100%)}}
 
 /* The owl uses the same WebP for the body and both hinged wings. */
+#contact .wings .owl-glow{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:auto;animation:none}
+#contact .wings .owl-glow:focus-visible{outline:2px solid #ff9138;outline-offset:-12px;border-radius:50%;opacity:1;animation:none}
 @media(prefers-reduced-motion:no-preference){
  #contact .wings{position:relative;animation:owlHover 5.4s ease-in-out infinite paused}
  .wings img{clip-path:polygon(38% 0,62% 0,56% 58%,66% 72%,66% 100%,34% 100%,34% 72%,44% 58%)}
@@ -143,11 +145,11 @@
   animation:wingLift 5.4s ease-in-out infinite paused;
  }
  .wings::after{transform-origin:57% 45%;clip-path:polygon(61% 0,100% 0,100% 72%,66% 72%,57% 58%);--lift:-1}
- .owl-glow{position:absolute;inset:0;mix-blend-mode:screen;
+ #contact .wings .owl-glow{mix-blend-mode:screen;
   background:radial-gradient(ellipse 2.8% 5.8% at 47.65% 42.4%,#ffd783,#ff720089 30%,transparent),
              radial-gradient(ellipse 2.8% 5.8% at 52.35% 42.4%,#ffd783,#ff720089 30%,transparent);
   animation:owlEyes 5.4s ease-in-out infinite paused}
- #contact .wings.in-view,.wings.in-view::before,.wings.in-view::after,.wings.in-view .owl-glow{animation-play-state:running}
+ #contact .wings.in-view,.wings.in-view::before,.wings.in-view::after,#contact .wings.in-view .owl-glow{animation-play-state:running}
 }
 @keyframes owlHover{0%,100%{transform:translateY(1%)}50%{transform:translateY(-2%)}}
 @keyframes wingLift{

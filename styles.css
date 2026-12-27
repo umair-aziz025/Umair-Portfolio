@@ -708,13 +708,13 @@ main .ink{
  #navigation a:is(:hover,:focus-visible) > span,
  :is(.btn,.contact-button):is(:hover,:focus-visible) .action-text{animation:buttonEcho .32s steps(1,end)}
  :is(.btn,.contact-button):is(:hover,:focus-visible) .pen{animation:resign .48s ease-out}
- button:not(.btn,.hunter,.menu,#sound):is(:hover,:focus-visible){animation:controlEcho .32s steps(1,end)}
+ button:not(.btn,.hunter,.owl-glow,.menu,#sound):is(:hover,:focus-visible){animation:controlEcho .32s steps(1,end)}
  }
  @media (any-hover:none){
  #navigation a:focus-visible > span,
  :is(.btn,.contact-button):focus-visible .action-text{animation:buttonEcho .32s steps(1,end)}
  :is(.btn,.contact-button):focus-visible .pen{animation:resign .48s ease-out}
- button:not(.btn,.hunter,.menu,#sound):focus-visible{animation:controlEcho .32s steps(1,end)}
+ button:not(.btn,.hunter,.owl-glow,.menu,#sound):focus-visible{animation:controlEcho .32s steps(1,end)}
  }
  @keyframes buttonSignal{
   from{opacity:.2;translate:0 .3em}

@@ -24,7 +24,7 @@
 
 The mechanical owl opens a tour of my security projects, published computer vision research and competition results. Scroll forward or backward to move between scenes, or jump directly to a section with the command palette.
 
-**Try it in 30 seconds.** Hover over the owl or tap it to change the colour palette. Turn on sound, watch the owl’s eyes respond to the bass, then scroll into RAGShield and open its case study.
+**Try it in 30 seconds.** Hover over either owl or tap it to change the colour palette. Turn on sound, watch the owl’s eyes respond to the bass, then scroll into RAGShield and open its case study.
 
 ## 🎬 Portfolio walkthrough
 
@@ -46,8 +46,8 @@ flowchart TD
 
 | Action | What happens |
 | --- | --- |
-| Hover over the owl | Preview the colours. Click to keep a colour and click again to return to amber. |
-| Tap the owl | Cycle through amber, ice blue, violet, rose and mint. |
+| Hover over either owl | Preview the colours. Click to keep a colour and click again to return to amber. |
+| Tap either owl | Cycle through amber, ice blue, violet, rose and mint. |
 | Hover over text or tap it | Play a short glitch on the hero name, paragraph, button or footer label. Section headings stay still as their signatures appear once. |
 | Select **Home**, the signature logo or **Back to top** | Replay the intro when the hero reaches the top. Scrolling down and back into the resting owl also triggers a replay. |
 | Stay on the hero | The owl replays after 15 seconds at rest. Hidden tabs, open menus and dialogs reset the timer. |

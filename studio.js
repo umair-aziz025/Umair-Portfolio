@@ -28,7 +28,7 @@
  // Wait for a completed tap. Native scrolling, zoom, selection and links
  // stay in control of the gesture, including on touch-enabled laptops.
  let tap=null;
- const touchControl='#navigation a,.btn,.contact-button,button:not(.hunter,.menu,#sound)';
+ const touchControl='#navigation a,.btn,.contact-button,button:not(.hunter,.owl-glow,.menu,#sound)';
  document.addEventListener('pointerdown',e=>{
   tap=null;
   if(!e.isPrimary || e.pointerType!=='touch' || reduced.matches)return;
@@ -49,7 +49,7 @@
   document.addEventListener(type,checkTap,{passive:true});
  }
  // Hover previews the palette. Click to keep it across sections and dialogs.
- const owl=$('.hunter'),root=document.documentElement;
+ const owls=all('.hunter,.owl-glow'),root=document.documentElement;
  const themes=[
   ['Amber',0,'#ff9138','#e8b887'],
   ['Ice blue',165,'#62ccff','#a6e3ff'],
@@ -67,30 +67,34 @@
   root.style.setProperty('--owl-tone',rotation+'deg');
   root.style.setProperty('--warm',accent);
   root.style.setProperty('--gold',highlight);
-  owl.setAttribute('aria-pressed',String(pinned));
-  owl.setAttribute('aria-label',name+' theme. '+(pinned?'Change or reset theme':'Select theme'));
+  for(const owl of owls){
+   owl.setAttribute('aria-pressed',String(pinned));
+   owl.setAttribute('aria-label',name+' theme. '+(pinned?'Change or reset theme':'Select theme'));
+  }
   home.classList.toggle('night',pinned && index===1);
  }
- owl.addEventListener('pointerenter',e=>{
-  if(e.pointerType!=='mouse'||pinned)return;
-  let step=0;
-  function preview(){
-   colour(sequence[step++ % sequence.length]);
-   if(!reduced.matches)cycle=setTimeout(preview,1650);
-  }
-  preview();
- });
  function leave(){if(!pinned)colour(0)}
- owl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')leave()});
  window.addEventListener('blur',leave);
- owl.addEventListener('click',e=>{
-  if(e.pointerType==='mouse' && !reduced.matches){
-   colour(pinned?0:current,true);
-  }else colour((current+1)%themes.length,true);
-  const status=$('#owlStatus');
-  status.textContent=themes[current][0]+' theme'+(pinned && e.pointerType==='mouse'?' · Click owl to reset':'');
-  clearTimeout(statusTimer);statusTimer=setTimeout(()=>status.textContent='',2000);
- });
+ for(const owl of owls){
+  owl.addEventListener('pointerenter',e=>{
+   if(e.pointerType!=='mouse'||pinned)return;
+   let step=0;
+   function preview(){
+    colour(sequence[step++ % sequence.length]);
+    if(!reduced.matches)cycle=setTimeout(preview,1650);
+   }
+   preview();
+  });
+  owl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')leave()});
+  owl.addEventListener('click',e=>{
+   if(e.pointerType==='mouse' && !reduced.matches){
+    colour(pinned?0:current,true);
+   }else colour((current+1)%themes.length,true);
+   const status=$('#owlStatus');
+   status.textContent=themes[current][0]+' theme'+(pinned && e.pointerType==='mouse'?' · Click owl to reset':'');
+   clearTimeout(statusTimer);statusTimer=setTimeout(()=>status.textContent='',2000);
+  });
+ }
  // Fast start, even if media is still arriving.
  if(location.hash || scrollY || reduced.matches) $('#curtain').remove();
  // Keep the intro delays stable until the signature has finished.
