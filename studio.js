@@ -247,6 +247,7 @@
  all('[data-study]').forEach(b=>b.onclick=()=>show(b.dataset.study));
  const sections={home:'Home',projects:'Projects',research:'Research paper',about:'About me',experience:'Full-stack experience',balance:'AI Balance Assist',dukaan:'Dukaan Saathi',nazar:'NazarSaathi',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
  const jump=k=>{
+  revealProject(k);
   $('#'+k).scrollIntoView({behavior:'instant'});
   if(k==='home')window.dispatchEvent(new Event('portfolio:home'));
  };
@@ -316,7 +317,7 @@
   }
  });
 
- // Static SVG connections keep targets steady for touch and keyboard navigation.
+ // Rotate the spokes as a unit and counter-rotate labels in CSS.
  const orbit=$('#orbit'), lines=$('.network');
  const skills=[
   ['React','RAGShield','projects','Show scan findings alongside the document text that triggered them.'],
@@ -329,7 +330,7 @@
   ['Python','Safety compliance','research','Track workers across frames and serve results through Flask.']
  ];
  skills.forEach(([name,project,id,description],i)=>{
-  const angle=i*Math.PI/4, x=50+39*Math.sin(angle), y=50-39*Math.cos(angle);
+  const angle=i*Math.PI/4, x=50+36*Math.sin(angle), y=50-36*Math.cos(angle);
   const line=document.createElementNS('http://www.w3.org/2000/svg','path');
   line.setAttribute('d','M50 50L'+x+' '+y);
   lines.append(line);
@@ -343,7 +344,84 @@
   }
   b.onclick=b.onfocus=select;
   b.onpointerenter=e=>{if(e.pointerType==='mouse')select()};
-  orbit.append(b);
+  lines.parentNode.append(b);
   if(!i)select();
  });
+ const deck=$('.showcase'), track=$('.gallery'), cards=all('.gallery .work');
+ const [back,play,next]=all('.slide-controls button');
+ let first=0, count=0, timer, motion, visibleDeck=false, paused=false, touching=false;
+ const indexAt=i=>(i+cards.length)%cards.length;
+ function renderCards(){
+  cards.forEach((card,i)=>{
+   const slot=indexAt(i-first);
+   card.style.order=slot;
+   card.inert=slot>=count;
+  });
+  $('.slide-controls output').textContent='0'+(first+1)+' / 0'+cards.length;
+ }
+ function schedule(){
+  clearTimeout(timer);
+  const running=visibleDeck&&!paused&&!document.hidden&&!touching&&!motion&&!$('dialog[open]')&&
+   !track.matches(':focus-within')&&!(fine.matches&&track.matches(':hover'));
+  deck.classList.toggle('running',running);
+  if(running)timer=setTimeout(()=>slide(1),5000);
+ }
+ function slide(dir){
+  if(motion)return;
+  const step=cards[0].getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap);
+  if(dir<0){first=indexAt(first-1);renderCards()}
+  const frames=[{transform:'translateX(0)'},{transform:'translateX(-'+step+'px)'}];
+  motion=track.animate(dir>0?frames:frames.reverse(),{duration:reduced.matches?0:660,easing:'cubic-bezier(.22,.72,.22,1)',fill:'forwards'});
+  schedule();
+  motion.onfinish=()=>{
+   if(dir>0){first=indexAt(first+1);renderCards()}
+   motion.cancel();motion=null;schedule();
+  };
+ }
+ function revealProject(id){
+  const pos=cards.findIndex(c=>c.id===id);
+  if(pos<0)return;
+  motion?.cancel();motion=null;first=pos;renderCards();schedule();
+ }
+ function byHash(){revealProject(location.hash.slice(1))}
+ window.addEventListener('hashchange',byHash);
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if(link)revealProject(link.hash.slice(1));
+ });
+ function resizeDeck(){
+  count=Number(getComputedStyle(track).getPropertyValue('--shown'));
+  renderCards();
+ }
+ new ResizeObserver(resizeDeck).observe(deck);
+ resizeDeck();byHash();
+ function setPaused(value){
+  paused=value;
+  play.textContent=value?'▶':'Ⅱ';
+  play.setAttribute('aria-label',value?'Play slideshow':'Pause slideshow');
+  schedule();
+ }
+ setPaused(reduced.matches);
+ reduced.addEventListener('change',()=>setPaused(reduced.matches));
+ play.onclick=()=>setPaused(!paused);
+ back.onclick=()=>slide(-1);next.onclick=()=>slide(1);
+ for(const event of ['pointerenter','pointerleave','focusin','focusout'])track.addEventListener(event,()=>queueMicrotask(schedule));
+ document.addEventListener('visibilitychange',schedule);
+ new MutationObserver(schedule).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
+ let start;
+ track.addEventListener('touchstart',e=>{start=e.touches[0];touching=true;schedule()},{passive:true});
+ track.addEventListener('touchcancel',()=>{touching=false;schedule()});
+ track.addEventListener('touchend',e=>{
+  touching=false;
+  const end=e.changedTouches[0],dx=end.clientX-start.clientX;
+  if(Math.abs(dx)>Math.max(40,Math.abs(end.clientY-start.clientY)))slide(dx<0?1:-1);
+  schedule();
+ });
+ const watch=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   entry.target.classList.toggle('in-view',entry.isIntersecting);
+   if(entry.target===deck){visibleDeck=entry.isIntersecting;schedule()}
+  }
+ },{threshold:.15});
+ [deck,orbit,$('.fig'),$('.prize'),$('.medal')].forEach(el=>watch.observe(el));
 })();

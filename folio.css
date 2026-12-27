@@ -1,7 +1,6 @@
 /* The header, hero and closing owl keep the original type and motion. */
 .cinema .hero{margin-bottom:0}
-.folio,#skills,#highlights{mix-blend-mode:normal;position:relative;margin-block:0;padding-block:clamp(65px,8vw,132px);border-top:1px solid var(--line)}
-.folio:before,#skills:before{content:"";position:absolute;top:-1px;left:0;width:11%;height:1px;background:linear-gradient(90deg,var(--warm),transparent)}
+.folio,#skills,#highlights{mix-blend-mode:normal;position:relative;margin-block:0;padding-block:clamp(65px,8vw,132px);border-top:none}
 .folio h2,#skills h2,#highlights h2{font:600 clamp(3rem,5.25vw,6rem)/1.12 var(--serif);letter-spacing:-.06em;margin:18px 0 28px}
 .folio .label{margin:0;white-space:normal;line-height:1.65}
 .folio :is(p,.tech){color:var(--muted);line-height:1.65}
@@ -9,7 +8,7 @@
 .folio :is(article,#experience),#skills,#highlights{scroll-margin-top:var(--head)}
 .work-head,.extra{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .work-head{margin-bottom:26px}
-.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.65vw,32px)}
+.gallery{display:flex;--shown:3;--gap:clamp(16px,1.65vw,32px);gap:var(--gap)}
 .work{border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#ffffff0a,#ffffff02),#121214;border:1px solid var(--line);display:flex;flex-direction:column;position:relative}
 .visual{aspect-ratio:1.63;overflow:hidden;position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--warm) 19%,transparent),transparent 72%),#08080a;border-bottom:1px solid var(--line);color:var(--gold)}
 .visual:before,.fig:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(transparent,#000,transparent)}
@@ -60,7 +59,7 @@
  .work:hover .visual>*{scale:1.045}
  .work:hover .info :is(a,button),.extra button:hover,.textlink:hover{color:var(--warm)}
 }
-@media(max-width:1080px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1080px){.gallery{--shown:2}}
 @media(max-width:860px){
  .lab,.about-grid,.history,#skills,.record{grid-template-columns:1fr;gap:28px}
  .fig img,.portrait{max-width:265px}
@@ -73,7 +72,7 @@
  .extra .tech{display:none}
 }
 @media(max-width:620px){
- .gallery{grid-template-columns:minmax(0,1fr)}
+ .gallery{--shown:1}
  .work-head{align-items:start;flex-direction:column}
  .extra b{display:block;margin:4px 0}
  .source{flex-wrap:wrap}
@@ -93,3 +92,43 @@
 #highlights .credentials h3{line-height:1.3}
 #orbit button[aria-pressed=true]{background:var(--warm);color:var(--ink)}
 @media(max-width:375px){#orbit{width:100%}#orbit button{font-size:.66rem;padding-inline:5px}}
+
+/* Screen the entire stacking context so the black in the original artwork falls away. */
+#skills,#highlights,#research,.history{mix-blend-mode:screen}
+#orbit{isolation:auto}
+.artifact{mask-image:radial-gradient(ellipse 50% 50%,black 70%,transparent 99%)}
+.fig img,.visual[class*="atlas"] img{mask-image:radial-gradient(ellipse closest-side,black 83%,transparent 100%)}
+.fig:before{display:none}
+.figures{border:0}
+.slides{overflow:clip;padding:8px 0;touch-action:pan-y pinch-zoom}
+.gallery .work{flex:0 0 calc((100% + var(--gap))/var(--shown) - var(--gap));min-width:0}
+.work:focus-within{outline-offset:-3px}
+.slide-controls{display:flex;align-items:center;gap:10px;margin:13px 0;color:var(--gold);font:.85rem var(--mono)}
+.slide-controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font:1.3rem var(--sans);color:var(--paper)}
+.slide-controls button:nth-of-type(2){font-size:.9rem}
+.slide-controls button:is(:hover,:focus-visible){border-color:var(--warm);color:var(--warm)}
+.meter{height:2px;flex:1;background:var(--line);margin:0 1vw}
+.running .meter:before{content:"";display:block;height:100%;background:var(--warm);transform-origin:left;animation:elapsed 5s linear forwards}
+@keyframes elapsed{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+ #orbit{overflow:clip;overflow-clip-margin:16px}
+ #orbit .spokes{position:absolute;inset:0;animation:turnTools 36s linear infinite paused}
+ #orbit button{translate:-50% -50%;transform:none;animation:turnTools 36s linear infinite reverse paused}
+ #orbit.in-view:not(:focus-visible):not(:has(:focus-visible)) :is(.spokes,button){animation-play-state:running}
+ @media(hover:hover){
+  #orbit.in-view:has(button:hover) :is(.spokes,button){animation-play-state:paused!important}
+ }
+ .fig img,.visual>*{animation:driftArtwork 4s ease-in-out infinite alternate paused}
+ .fig img{animation-name:helmetTilt;transform-origin:50% 60%}
+ .visual.shop img{animation-delay:-2s}
+ .visual.pose img{animation-delay:-4s}
+ .artifact:is(.prize,.medal):not(.in-view){animation-play-state:paused}
+ .fig.in-view img,.in-view .work:not([inert]) .visual>*{animation-play-state:running}
+ .visual.scan:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff26,transparent 60%);transform:translateX(-100%)}
+ .in-view .work:not([inert]) .visual.scan:after{animation:sheen 5s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){.spokes{display:contents}.running .meter:before{animation:none}}
+@keyframes turnTools{to{rotate:360deg}}
+@keyframes driftArtwork{from{translate:0 5px}to{translate:0 -7px}}
+@keyframes helmetTilt{from{translate:0 6px;rotate:-2deg}to{translate:0 -10px;rotate:2deg}}
+@keyframes sheen{55%,100%{transform:translateX(100%)}}

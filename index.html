@@ -27,8 +27,8 @@
 <link rel="stylesheet" href="styles.css?v=folio27">
 <script src="motion.js?v=folio27" defer></script>
 <script src="site.js?v=select25" defer></script>
-<script src="studio.js?v=folio27" defer></script>
-<link rel="stylesheet" href="folio.css?v=27">
+<script src="studio.js?v=orbit28" defer></script>
+<link rel="stylesheet" href="folio.css?v=28">
 </head>
 <body>
 <div id="curtain" aria-hidden="true"><img src="assets/mark.svg" alt=""><i></i></div>
@@ -92,7 +92,8 @@
   <div class="work-head"><h2>Selected <span class="ink">work</span></h2>
     <button class="btn open-index" aria-haspopup="dialog">All projects ↗</button>
   </div>
-  <div class="gallery">
+  <div class="showcase" role="region" aria-label="Selected projects" aria-roledescription="carousel">
+   <div class="slides"><div class="gallery">
     <article class="work" id="shield">
       <div class="visual scan" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/work/scan.webp" alt=""></div>
       <div class="info"><small>01 / AI security</small><h3>RAGShield</h3>
@@ -129,8 +130,20 @@
         <p>Read text aloud and hear nearby objects described in English or Urdu.</p><span class="tech">Object detection · OCR</span><a href="https://github.com/umair-aziz025/NazarSaathi" target="_blank" rel="noopener">View on GitHub ↗</a>
       </div>
     </article>
+    <article class="work" id="phishguard">
+      <div class="visual scan" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/phish.png" alt=""></div>
+      <div class="info"><small>07 / Security awareness</small><h3>PhishGuard Learn</h3>
+        <p>Practise spotting suspicious emails through interactive phishing lessons.</p><span class="tech">React · TypeScript · Node.js</span><button data-study="phishguard">Case study ↗</button>
+      </div>
+    </article>
+   </div></div>
+   <div class="slide-controls">
+     <output aria-live="off"></output><span class="meter"></span>
+     <button aria-label="Previous project">←</button>
+     <button aria-label="Pause slideshow">Ⅱ</button>
+     <button aria-label="Next project">→</button>
+   </div>
   </div>
-  <div id="phishguard" class="extra"><span>Also in security <b>PhishGuard Learn</b></span><span class="tech">React · TypeScript · Node.js</span><button data-study="phishguard">Case study ↗</button></div>
 </section>
 <section id="research" class="frame folio">
   <div class="label">02 &nbsp; / &nbsp; Published research</div>
@@ -167,7 +180,7 @@
 <dl class="numbers"><div><dt>CGPA</dt><dd data-count="3.80">3.80<small> / 4.00</small></dd></div><div><dt>Cohort rank</dt><dd data-count="1">1<small> / 101</small></dd></div><div><dt>Aggregate</dt><dd data-count="86.57">86.57<small>%</small></dd></div></dl>
 <div class="source"><a href="https://github.com/umair-aziz025">github.com/umair-aziz025 ↗</a><span id="stats">42 public repos · 38 followers (Dec 2026)</span></div></section>
 <div class="frame skills" id="skills">
-    <div><div class="label">04 &nbsp; / &nbsp; Toolbox</div><h2>Skills &amp; <span class="ink">tools</span></h2><div id="orbit"><img loading="lazy" alt="" class="artifact core" src="media/09.webp"><svg class="network" aria-hidden="true" viewBox="0 0 100 100"></svg></div></div>
+    <div><div class="label">04 &nbsp; / &nbsp; Toolbox</div><h2>Skills &amp; <span class="ink">tools</span></h2><div id="orbit"><img loading="lazy" alt="" class="artifact core" src="media/09.webp"><div class="spokes"><svg class="network" aria-hidden="true" viewBox="0 0 100 100"></svg></div></div></div>
     <div class="skill-list"><div id="skilldetail" aria-live="polite" aria-atomic="true"></div>
       <details open><summary>Security</summary><p>Web, API, mobile and Active Directory penetration testing, malware analysis and reverse engineering.</p><div class="tech">Burp Suite · Wireshark · Ghidra · radare2</div></details>
       <details><summary>AI &amp; computer vision</summary><p>Machine learning, object detection and tracking, and optical character recognition.</p><div class="tech">Python · MediaPipe · YOLOv8l · TensorFlow.js</div></details>

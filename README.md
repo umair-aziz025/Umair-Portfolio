@@ -106,7 +106,9 @@ My first-author paper combines equipment detection, worker tracking and a dashbo
 
 The opening owl and the flight into Contact use scroll-aware frame playback. The final winged owl stays in place after the flight. Reduced motion keeps the artwork still.
 
-Between the owls, project previews use WebP images and vector artwork. The experience timeline uses HTML and the skills map uses SVG. The page skips the old middle video clips and sprite sequences.
+Selected work shows three projects on desktop, two on tablets and one on phones. It advances one card after five seconds in view. Use the arrows, swipe or pause playback. Reduced motion starts the carousel paused.
+
+CSS rotates the skills map while keeping labels upright and gently moves the helmet and project previews. The middle sections skip the old video clips and sprite sequences.
 
 ## 📁 Repository guide
 
