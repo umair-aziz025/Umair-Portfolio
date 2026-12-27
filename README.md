@@ -38,7 +38,7 @@ flowchart TD
   E --> F[Skills and interactive map]
   F --> G[Highlights and credentials]
   G --> H[CTF write-ups]
-  H --> I[Owl flight and contact]
+  H --> I[Contact]
   I -->|Back to top| A
 ```
 
@@ -61,7 +61,7 @@ flowchart TD
 
 **[ToFik DJ — Abrakadabra](https://www.youtube.com/watch?v=hIZaKWYMHlQ)** plays through the sound control. The site starts silent and requests the MP3 only after a visitor enables sound.
 
-- The track fades in, loops and resumes from the paused position. It softens during the final owl flight.
+- The track fades in, loops and resumes from the paused position. It softens when Contact comes into view.
 - Seven visualiser bars show frequency levels. Bass peaks brighten the owl’s eyes and the reactor, send embers outward and gently pulse the artwork.
 - Mechanical sounds accompany scene changes. They bypass the music analyser so they cannot trigger a false beat.
 - Reduced motion keeps music available while disabling the beat-driven animation.
@@ -104,7 +104,7 @@ My first-author paper combines equipment detection, worker tracking and a dashbo
 
 ## ⚙️ Motion and performance
 
-The opening owl and the flight into Contact use scroll-aware frame playback. The final winged owl stays in place after the flight. Reduced motion keeps the artwork still.
+The opening owl uses scroll-aware frame playback. Contact follows the archive directly and displays a single static owl. Reduced motion keeps the artwork still.
 
 Selected work shows three projects on desktop, two on tablets and one on phones. It advances one card after five seconds in view. Use the arrows, swipe or pause playback. Reduced motion starts the carousel paused.
 
@@ -152,7 +152,7 @@ The GitHub repository is connected to [Vercel production](https://umair-portfoli
 ## 🧪 Release checklist
 
 - [ ] Test a desktop browser, a phone in portrait and landscape, and a phone requesting the desktop site.
-- [ ] Scroll in both directions. Check both owl sequences and confirm the middle sections request no videos.
+- [ ] Scroll in both directions. Check the opening animation and confirm scrolling to Contact loads no additional reels.
 - [ ] Check Home, Back to top, the idle replay and the final static owl.
 - [ ] Confirm the MP3 stays unloaded until sound is enabled. Test pause, resume, looping and the visualiser.
 - [ ] Try all five themes, touch gestures, keyboard navigation and reduced motion.

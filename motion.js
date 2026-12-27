@@ -64,11 +64,9 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   const art = sections.map(s=>s.querySelector('.art'));
   const copies = sections.map(s=>s.querySelector('.copy'));
   const footers = sections.map(s=>s.querySelector('.hero-foot,.chapters'));
-  const wings = document.querySelector('.wings');
   const clamp = n=>Math.min(1,Math.max(0,n));
   const ease = n=>n*n*(3-2*n);
   const range = (a,b,x)=>ease(clamp((x-a)/(b-a)));
-  const mix = (a,b,t)=>a+(b-a)*t;
   const tau = 2*Math.PI;
   const {cos,sin,random} = Math;
   let w,h,ratio,small,layout=[],frame=0,previous=0,lastY=-1;
@@ -87,7 +85,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   g.fillStyle=grad;g.fillRect(0,0,48,48);
 
   function clearStyles(){
-    for (const el of [...art,...copies,...footers.filter(Boolean),wings]) {
+    for (const el of [...art,...copies,...footers.filter(Boolean)]) {
       el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('pointer-events');
     }
   }
@@ -97,15 +95,14 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   canvas.before(film);
   const screen=film.getContext('2d');
   const contact=document.querySelector('#contact');
-  const finale=document.querySelector('[data-shots="11"] .stage');
-  let handoff=0,finalHeight=0;
+  let contactTop=0;
   const mobile=window.touchReels;
   const tiles=new Map();
-  let decoding=0,flightStop=0;
+  let decoding=0;
   const pending={ready:false};
   let opening=scrollY<5 && !location.hash && !reduced.matches;
   let drawnReel=-1;
-  let openingRequested=null, start=0, lastFrame='', contactTop=0;
+  let openingRequested=null, start=0, lastFrame='';
   document.documentElement.classList.add('cinema');
 
   // Each second occupies one WebP sheet. Keep just the nearby seconds decoded.
@@ -165,11 +162,6 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     return true;
   }
   film.width=mobile?576:960;film.height=mobile?324:540;
-  function flightProgress(scroll){
-    // A short contact section may reach the end of the page before its top aligns.
-    const stop=flightStop;
-    return clamp((scroll-handoff)/Math.max(1,stop-handoff));
-  }
   // Home links wait for the top. A manual return can start sooner, once
   // the owl is back in its resting pose.
   const heroRestMs=15000;
@@ -236,24 +228,11 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
         return -1;
       }
     }
-    // Anchor the still backdrop to the opening pose of the flight.
-    const travel=scroll-handoff;
-    if(travel< -h && finale.style.transform){finale.style.transform="";finale.style.opacity=""}
-    if(travel> -h && travel<contactTop-handoff+h){
-      const t=clamp(flightProgress(scroll)/.86);
-      const lift=range(.45,.91,t);
-      const width=mix(Math.min(w,finalHeight*1.65),Math.min(w*1.05,h*1.58),range(.1,.46,t));
-      const blend=range(0,.095,t);
-      const ready=t>0 && t<1 && show(5,t,w/2,finalHeight*.5-h*.24*lift,width,blend*(1-range(.82,1,t)));
-      finale.style.transform='translateY('+Math.max(0,Math.min(travel,h))+'px)';
-      finale.style.opacity=1-(ready?blend:range(.16,.42,t));
-
-    }
     return -1;
   }
   function measure() {
     clearStyles();
-    w=document.documentElement.clientWidth;h=mobile && finale.offsetHeight || window.innerHeight;
+    w=document.documentElement.clientWidth;h=window.innerHeight;
     small = getComputedStyle(art[0]).position === 'relative';
     ratio=Math.min(window.devicePixelRatio||1,small ? 1.6 : 1.35,Math.sqrt(2100000/(w*h)));
     const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
@@ -261,18 +240,15 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     if(canvas.height!==ch)canvas.height=ch;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const sy=window.scrollY;
+    contactTop=contact.getBoundingClientRect().top+sy;
     layout=sections.map((el,i)=>{
       const rect=el.getBoundingClientRect(),r=art[i].getBoundingClientRect();
       const top=rect.top+sy,focus=top+Math.max(0,(rect.height-h)/2);
       return {x:r.left+r.width/2,y:r.top+r.height/2+sy,top,focus,end:top+Math.max(0,rect.height-h),w:r.width,h:r.height,base:rect.height};
     });
-    contactTop=contact.getBoundingClientRect().top+sy;
-    flightStop=Math.min(contactTop,document.documentElement.scrollHeight-innerHeight);
-    finalHeight=finale.offsetHeight;
-    handoff=finale.parentNode.getBoundingClientRect().bottom+sy-finalHeight;
 
     if (reduced.matches){
-      ctx.clearRect(0,0,w,h);finale.style.cssText='';wings.style.visibility='';film.style.opacity=0;
+      ctx.clearRect(0,0,w,h);film.style.opacity=0;
       cancelAnimationFrame(frame);frame=0;
       return;
     }
@@ -342,9 +318,9 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     if(reduced.matches || document.hidden) return;
     frame=requestAnimationFrame(draw);
     const scroll=window.scrollY,t=ms*.001;
-    // Keep the middle static while reading. Only the two owls need continuous frames.
-    const reading=scroll>layout[0].end+h && scroll<handoff-h*1.25;
-    if(reading && lastY>layout[0].end+h && lastY<handoff-h*1.25 && !beat){
+    // Keep the middle static while reading and animate the background near Contact.
+    const reading=scroll>layout[0].end+h && scroll<contactTop-h*1.25;
+    if(reading && lastY>layout[0].end+h && lastY<contactTop-h*1.25 && !beat){
       if(scroll===lastY || ms-previous<50)return;
     }else if(scroll===lastY && ms-previous<31)return;
     previous=ms;lastY=scroll;
@@ -352,7 +328,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     ctx.clearRect(0,0,w,h);
     atmosphere(t,scroll);
     for(const path of bursts)burst(path.x,path.y,path.radius,path.u);
-    // Past the hero, only the atmosphere and final flight need updating.
+    // Past the hero, only the atmosphere needs updating.
     const beyond=scroll>layout[0].end+h;
     const poses=[];
     for(let i=0;i<layout.length;i++){
@@ -402,12 +378,6 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
       }
     }
     movie(ms,scroll,poses);
-    if(scroll>handoff-h*1.2 && scroll<=handoff){sheet(5,0);sheet(5,1)}
-    if(scroll>contactTop && scroll<contactTop+h*.6){sheet(5,9);sheet(5,8)}
-    // Release the still only after the flight layer has fully faded, in either direction.
-    const reveal=range(.86,.98,flightProgress(scroll));
-    wings.style.visibility=reveal>0?'visible':'hidden';
-    wings.style.opacity=reveal;
   }
   window.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse') return;
@@ -423,7 +393,6 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   // layout uses svh and is already monitored by the main ResizeObserver.
   window.addEventListener('resize',()=>{
     if(!mobile || w!==document.documentElement.clientWidth)measure();
-    else flightStop=Math.min(contactTop,document.documentElement.scrollHeight-innerHeight);
   });
   window.addEventListener('pageshow',measure);
   document.fonts.ready.then(measure);

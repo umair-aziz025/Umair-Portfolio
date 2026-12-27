@@ -1,5 +1,6 @@
 /* The header, hero and closing owl keep the original type and motion. */
 .cinema .hero{margin-bottom:0}
+.cinema #contact{margin-top:0}
 .folio,#skills,#highlights{mix-blend-mode:normal;position:relative;margin-block:0;padding-block:clamp(65px,8vw,132px);border-top:none}
 .folio h2,#skills h2,#highlights h2{font:600 clamp(3rem,5.25vw,6rem)/1.12 var(--serif);letter-spacing:-.06em;margin:18px 0 28px}
 .folio .label{margin:0;white-space:normal;line-height:1.65}
@@ -51,8 +52,6 @@
 .honors a,.rail article{background:linear-gradient(115deg,color-mix(in srgb,var(--warm) 6%,transparent),transparent);border:1px solid var(--line);border-radius:14px;padding:22px}
 .honors a+a{margin-top:12px}
 #highlights .logbook{margin-bottom:0;padding-bottom:34px}
-.cinema .sequence[data-shots="11"]{height:100svh;margin:0}
-.stage img{width:min(100%,165svh);filter:hue-rotate(var(--owl-tone,0deg));mask-image:radial-gradient(ellipse,#000 55%,transparent 97%)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .work,.visual>*{transition:scale .38s,border-color .38s,translate .38s}
  .work:hover{border-color:var(--gold);translate:0 -4px}
@@ -83,7 +82,7 @@
 @media(prefers-reduced-motion:reduce){
  #orbit{display:flex;width:100%;aspect-ratio:auto;justify-content:center}
  #orbit button{position:static;transform:none!important}
- #orbit .core,.network,.sequence[data-shots="11"]{display:none}
+ #orbit .core,.network{display:none}
 }
 .folio,#skills,#highlights{padding-top:max(calc(var(--head) + 22px),8vw);scroll-margin-top:0}
 .rail article{padding:0;overflow:hidden;flex-basis:min(100%,max(30%,280px))}
