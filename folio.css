@@ -208,8 +208,8 @@ main > #awards .rail article button{height:100%}
 @media(prefers-reduced-motion:reduce){#orbit canvas.orbit-fire{display:none}}
 
 /* Keep the flame layer registered to the helmet as the artwork tilts. */
-#research .helmet-art{position:relative;width:78%;margin:auto;transform-origin:50% 60%}
-#research .helmet-art img{width:100%;max-width:none;height:auto;margin:0;animation:none}
+#research .helmet-art{position:relative;width:78%;margin:auto;transform-origin:50% 60%;mix-blend-mode:screen}
+#research .helmet-art img{width:100%;max-width:none;height:auto;margin:0;animation:none;mix-blend-mode:normal}
 #research .helmet-fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;filter:hue-rotate(var(--owl-tone,0deg));transition:filter .62s ease-in-out;mask-image:radial-gradient(ellipse closest-side,black 83%,transparent 100%)}
 @media(max-width:860px){#research .helmet-art{max-width:265px}}
 @media(prefers-reduced-motion:no-preference){#research .helmet-art{animation:helmetTilt 4s ease-in-out infinite alternate paused}#research .fig.in-view .helmet-art{animation-play-state:running}}
