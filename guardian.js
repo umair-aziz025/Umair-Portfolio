@@ -15,6 +15,59 @@
  owl.insertBefore(video,owl.querySelector('.owl-glow'));
  const restMs=15000, entryMs=350;
  let inView=false, failed=false, playing=false, timer=0, run=0;
+ // The hero uses a four-second amber pulse and bass-driven enlargement.
+ // Track the actual iris positions in the closing film (sampled from its frames).
+ const eyeTrack=[
+  [428,223,467,223],[428,224,467,223],[428,224,468,223],
+  [426,224,468,224],[427,225,468,225],[426,226,469,226],
+  [424,226,470,226],[422,225,473,225],[416,223,478,224],
+  [412,223,487,222],[391,223,497,227],[377,227,509,230],
+  [360,231,530,233],[347,232,537,236],[344,231,532,234],
+  [344,231,530,234],[352,235,534,236],[355,227,528,234],
+  [378,228,508,230],[391,223,495,227],[408,222,487,222],
+  [415,222,478,223],[421,224,473,225],[424,225,470,226],
+  [426,226,468,226],[427,226,468,225],[427,225,468,224],
+  [427,224,468,224],[427,224,468,223],[427,224,468,223]
+ ];
+ const clampEye=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let beat=0,eyeFrame=0;
+ const eyeLight=document.createElement('span');
+ eyeLight.className='guardian-eye-light';
+ eyeLight.setAttribute('aria-hidden','true');
+ owl.insertBefore(eyeLight,owl.querySelector('.owl-glow'));
+ function eyePulse(now){
+  // Match the hero's 0.24 -> 1 -> 0.24 breathing light.
+  const t=now/4000%1;
+  return .24+.76*Math.pow(Math.sin(Math.PI*t),1.2);
+ }
+ window.addEventListener('musicpulse',e=>{beat=clampEye(Number(e.detail)||0,0,1)});
+ function lightEyes(lx,ly,rx,ry,now,openness=1){
+  const pulse=eyePulse(now),r=Math.max(5,(rx-lx)*.19);
+  const core=r*.25*(.8+.35*pulse)*(1+beat*1.4);
+  const halo=r*(1.45+.24*pulse+.35*beat);
+  const p=(x,y)=> (x/896*100).toFixed(3)+'% '+(y/504*100).toFixed(3)+'%';
+  const size=(x,y)=> (x/896*100).toFixed(3)+'% '+(y/504*100).toFixed(3)+'%';
+  const style=eyeLight.style;
+  style.setProperty('--eye-left',p(lx,ly));
+  style.setProperty('--eye-right',p(rx,ry));
+  style.setProperty('--eye-core',size(core,core*.84));
+  style.setProperty('--eye-halo',size(halo,halo*.76));
+  style.opacity=String(openness*clampEye(.24+pulse*.60+beat*.22,0,1));
+ }
+ function hideEyeLight(){
+  cancelAnimationFrame(eyeFrame);eyeFrame=0;eyeLight.style.opacity='0';
+ }
+ function filmEyes(now){
+  eyeFrame=0;
+  if(!playing||video.paused||!inView||calm.matches||document.hidden){hideEyeLight();return}
+  const t=video.currentTime,index=clampEye(t*5,0,eyeTrack.length-1);
+  const i=Math.floor(index),q=index-i,a=eyeTrack[i],b=eyeTrack[Math.min(i+1,eyeTrack.length-1)];
+  const p=a.map((v,k)=>v+(b[k]-v)*q);
+  // The eyelids narrow at the peak; don't paint light across the closed eye.
+  const openness=.20+.80*clampEye(Math.abs(t-2.91)/.26,0,1);
+  lightEyes(...p,now,openness);
+  eyeFrame=requestAnimationFrame(filmEyes);
+ }
  // Warp the actual feather and pupil pixels with a continuous spatial field.
  // No separate eye shapes, cutouts, solid glow strips, or detached head layers.
  function createGaze(){
@@ -31,7 +84,7 @@
    const t=clamp((d-inner)/(1-inner),0,1);
    return 1-t*t*(3-2*t);
   }
-  function paint(x,y){
+  function paint(x,y,pulse){
    const data=patch.data, src=source.data;
    let j=0;
    for(let v=0;v<PH;v++)for(let u=0;u<PW;u++,j++){
@@ -44,7 +97,11 @@
     const ey=(sy-220.5)/8.5;
     const e1=(sx-429)/10.5,e2=(sx-466)/10.5;
     const ew=Math.max(falloff(e1*e1+ey*ey,.12),falloff(e2*e2+ey*ey,.12));
-    sx=clamp(sx-x*2.6*ew,0,W-2);sy=clamp(sy-y*1.7*ew,0,H-2);
+    const center=sx<CX?429:466;
+    // Expand the real iris texture, then return it to size; keep the feather edge anchored.
+    const expand=(.025+.16*pulse+.10*beat)*ew;
+    sx=clamp(sx-(sx-center)*expand-x*2.6*ew,0,W-2);
+    sy=clamp(sy-(sy-220.5)*expand-y*1.7*ew,0,H-2);
     const ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy;
     const a=(iy*W+ix)*4,b=a+W*4,o=j*4;
     for(let k=0;k<3;k++){
@@ -52,6 +109,12 @@
      const bottom=src[b+k]+(src[b+4+k]-src[b+k])*fx;
      data[o+k]=top+(bottom-top)*fy;
     }
+    const amber=clamp((data[o]-data[o+2]*1.55-22)/100,0,1);
+    const lit=ew*amber*(.10+.38*pulse+.35*beat);
+    // Increase existing amber luminance instead of covering the pupil or drawing a flat eye.
+    data[o]+=(255-data[o])*lit;
+    data[o+1]+=(204-data[o+1])*lit*.72;
+    data[o+2]+=(100-data[o+2])*lit*.22;
     data[o+3]=255;
    }
    ctx.putImageData(patch,X,Y);
@@ -85,7 +148,9 @@
    const targetX=active?aimX:Math.sin(t*.76)*.36;
    const targetY=active?aimY:Math.sin(t*.46)*.13;
    lookX+=(targetX-lookX)*.19;lookY+=(targetY-lookY)*.19;
-   paint(lookX,lookY);
+   const pulse=eyePulse(now);
+   paint(lookX,lookY,pulse);
+   lightEyes(428+12*lookX,223+4.5*lookY+.7*lookX,467+12*lookX,223+4.5*lookY-.7*lookX,now);
    owl.classList.add('guardian-tracking');
   }
   function wake(){if(available()&&!raf)raf=requestAnimationFrame(tick)}
@@ -119,7 +184,7 @@
   owl.classList.remove('guardian-playing');
   video.pause();
   if(video.readyState)video.currentTime=0;
-  gaze.pause();gaze.wake();
+  hideEyeLight();gaze.pause();gaze.wake();
  }
  function schedule(delay){
   clear();
@@ -135,7 +200,7 @@
   if(video.readyState)video.currentTime=0;
   const token=++run;
   playing=true;
-  gaze.pause();
+  hideEyeLight();gaze.pause();
   video.play().catch(()=>{
    if(token!==run)return;
    stop();schedule(restMs);
@@ -146,6 +211,7 @@
   const reveal=()=>{
    if(token===run && playing && eligible() && !video.paused){
     owl.classList.add('guardian-playing');
+    if(!eyeFrame)eyeFrame=requestAnimationFrame(filmEyes);
    }
   };
   if('requestVideoFrameCallback' in video)video.requestVideoFrameCallback(reveal);
