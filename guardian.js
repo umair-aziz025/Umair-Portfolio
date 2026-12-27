@@ -5,16 +5,22 @@
  const owl=document.querySelector('#contact .wings');
  if(!owl || !('IntersectionObserver' in window))return;
  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+ const compact=matchMedia('(pointer: coarse), (max-width: 760px)');
  const video=document.createElement('video');
  video.className='guardian-film';
  video.muted=true;
  video.defaultMuted=true;
  video.playsInline=true;
  video.preload='none';
+ // Explicit attributes are important for inline muted playback on iOS.
+ video.setAttribute('muted','');
+ video.setAttribute('playsinline','');
+ video.setAttribute('webkit-playsinline','');
  video.setAttribute('aria-hidden','true');
  owl.insertBefore(video,owl.querySelector('.owl-glow'));
- const restMs=15000, entryMs=350;
+ const restMs=15000, entryMs=()=>compact.matches?70:350;
  let inView=false, failed=false, playing=false, timer=0, run=0, nextPlayAt=0;
+ let playWatch=0, fallbackStart=null;
  // The hero uses a four-second amber pulse and bass-driven enlargement.
  // Track the actual iris positions in the closing film (sampled from its frames).
  const eyeTrack=[
@@ -420,28 +426,37 @@
    raf=0;
    if(!available()){pause();return}
    raf=requestAnimationFrame(tick);
-   if(now-last<32)return;
+   if(now-last<(compact.matches?42:32))return;
    last=now;
    if(touchUntil&&now>touchUntil){active=false;touchUntil=0}
    const t=now/1000;
+   // On browsers that decline autoplay, use the same real feather/iris artwork
+   // for an animated awakening, rather than leaving the owl motionless.
+   if(fallbackStart===-1)fallbackStart=now;
+   let boot=fallbackStart===null?null:(now-fallbackStart)/1000;
+   if(boot!==null&&boot>=5.9){fallbackStart=null;boot=null;schedule(restMs)}
    // An unoccupied owl occasionally glances to either side; pointer motion takes over.
-   const targetX=active?aimX:Math.sin(t*.76)*.36;
-   const targetY=active?aimY:Math.sin(t*.46)*.13;
+   const targetX=boot!==null?Math.sin(boot*2.1)*.64:active?aimX:Math.sin(t*.76)*.36;
+   const targetY=boot!==null?Math.sin(boot*1.42)*.27:active?aimY:Math.sin(t*.46)*.13;
    lookX+=(targetX-lookX)*.19;lookY+=(targetY-lookY)*.19;
    const pulse=eyePulse(now);
    paintWings(now);
    paint(lookX,lookY,pulse);
    const eyes=[428+12*lookX,223+4.5*lookY+.7*lookX,467+12*lookX,223+4.5*lookY-.7*lookX];
-   lightEyes(...eyes,now);
+   const stage=boot===null?{scene:1,charge:1,openness:1}:filmStage(boot);
+   if(canvas.style)canvas.style.filter=stage.scene===1?'':'brightness('+stage.scene.toFixed(3)+')';
+   lightEyes(...eyes,now,stage.openness*smooth(.55,.97,stage.charge));
    // The resting artwork is already warped by the cursor gaze, so the iris
    // animation follows that same source rather than drawing a detached eye.
-   irises.draw(canvas,[eyes[0],eyes[1]-3.2,7,eyes[2],eyes[3]-3.6,7.3],now);
-   circuit.draw(...eyes,now/4000,.62+beat*.20);
+   irises.draw(canvas,[eyes[0],eyes[1]-3.2,7,eyes[2],eyes[3]-3.6,7.3],now,stage.openness,stage.charge,stage.scene);
+   const energy=boot===null?.62+beat*.20:smooth(2.37,2.67,boot)*(1-smooth(3.55,4.45,boot));
+   circuit.draw(...eyes,boot===null?now/4000:boot/2,energy);
    owl.classList.add('guardian-tracking');
   }
   function wake(){if(available()&&!raf)raf=requestAnimationFrame(tick)}
   function pause(){
    cancelAnimationFrame(raf);raf=0;last=0;wingStart=0;
+   if(canvas.style)canvas.style.filter='';
    owl.classList.remove('guardian-tracking');
   }
   function aim(e){
@@ -462,11 +477,12 @@
  }
  const gaze=createGaze();
  function eligible(){
-  return inView && !calm.matches && !document.hidden && !failed;
+  return inView && !calm.matches && !document.hidden;
  }
  function clear(){clearTimeout(timer);timer=0;nextPlayAt=0}
+ function clearPlayWatch(){clearTimeout(playWatch);playWatch=0}
  function stop(){
-  clear();++run;playing=false;
+  clear();clearPlayWatch();++run;playing=false;fallbackStart=null;
   owl.classList.remove('guardian-playing');
   video.pause();
   if(video.readyState)video.currentTime=0;
@@ -479,48 +495,79 @@
    timer=setTimeout(perform,delay);
   }
  }
+ function prepare(){
+  if(calm.matches||document.hidden||failed)return;
+  video.preload='auto';
+  if(!video.src)video.src='media/guardian-awakening.mp4';
+ }
+ function fallback(){
+  stop();
+  if(!eligible())return;
+  // Set the clock from the first drawn frame, even if the image is still decoding.
+  fallbackStart=-1;
+  gaze.wake();
+ }
  function perform(){
   timer=0;nextPlayAt=0;
-  if(!eligible()||playing)return;
+  if(!eligible()||playing||fallbackStart!==null)return;
   if(document.body.classList.contains('menu-open')||document.querySelector('dialog[open]')){
-   schedule(1000);return;
+   schedule(250);return;
   }
-  if(!video.src)video.src='media/guardian-awakening.mp4';
+  if(failed){fallback();return}
+  prepare();
   if(video.readyState)video.currentTime=0;
   const token=++run;
   playing=true;
   hideEyeLight();gaze.pause();
-  video.play().catch(()=>{
-   if(token!==run)return;
-   stop();schedule(restMs);
-  });
+  // A mobile browser can leave play() pending or block it (e.g. low power mode).
+  // Do not leave a still owl waiting for the next 15-second replay.
+  playWatch=setTimeout(()=>{if(token===run&&playing)fallback()},compact.matches?3200:6500);
+  try{
+   Promise.resolve(video.play()).catch(()=>{if(token===run&&playing)fallback()});
+  }catch{if(token===run&&playing)fallback()}
+ }
+ function reveal(token){
+  if(token===run&&playing&&eligible()&&!video.paused){
+   clearPlayWatch();
+   owl.classList.add('guardian-playing');
+   if(!eyeFrame)eyeFrame=requestAnimationFrame(filmEyes);
+  }
  }
  video.addEventListener('playing',()=>{
   const token=run;
-  const reveal=()=>{
-   if(token===run && playing && eligible() && !video.paused){
-    owl.classList.add('guardian-playing');
-    if(!eyeFrame)eyeFrame=requestAnimationFrame(filmEyes);
-   }
-  };
-  if('requestVideoFrameCallback' in video)video.requestVideoFrameCallback(reveal);
-  else reveal();
+  // Some mobile engines defer video-frame callbacks until the video is visible.
+  // The playing event is enough to reveal its decoded frame there.
+  if(compact.matches)reveal(token);
+  else if('requestVideoFrameCallback' in video)video.requestVideoFrameCallback(()=>reveal(token));
+  else reveal(token);
  });
- video.addEventListener('ended',()=>{stop();schedule(restMs)});
- video.addEventListener('error',()=>{failed=true;stop()});
+ video.addEventListener('timeupdate',()=>{if(video.currentTime>0)reveal(run)});
+ video.addEventListener('pause',()=>{if(playing&&eligible()&&!video.ended)fallback()});
+ video.addEventListener('waiting',()=>{
+  if(!playing||playWatch)return;
+  const token=run;
+  playWatch=setTimeout(()=>{if(token===run&&playing)fallback()},compact.matches?3200:6500);
+ });
+ video.addEventListener('ended',()=>{if(playing){stop();schedule(restMs)}});
+ video.addEventListener('error',()=>{failed=true;if(playing)fallback()});
+ // Warm the muted film before it enters the screen, but never play it offscreen.
  new IntersectionObserver(([entry])=>{
-  const visible=entry.isIntersecting && entry.intersectionRatio>=.35;
+  if(entry.isIntersecting&&compact.matches)prepare();
+ },{rootMargin:'320px 0px',threshold:0}).observe(owl);
+ new IntersectionObserver(([entry])=>{
+  // Enter early on a touch screen; don't reset the movie on small scroll bounces.
+  const visible=entry.isIntersecting&&entry.intersectionRatio>=(compact.matches?(inView?.04:.15):.35);
   if(visible===inView)return;
   inView=visible;
   stop();
-  if(inView)schedule(entryMs);
- },{threshold:[0,.35]}).observe(owl);
+  if(inView){prepare();schedule(entryMs())}
+ },{threshold:[0,.04,.15,.35]}).observe(owl);
  document.addEventListener('visibilitychange',()=>{
-  stop();if(eligible())schedule(entryMs);
+  stop();if(eligible())schedule(entryMs());
  });
  calm.addEventListener('change',()=>{
-  stop();if(eligible())schedule(entryMs);
+  stop();if(eligible())schedule(entryMs());
  });
  window.addEventListener('pagehide',stop);
- window.addEventListener('pageshow',()=>{if(eligible()&&!playing)schedule(entryMs)});
+ window.addEventListener('pageshow',()=>{if(eligible()&&!playing&&fallbackStart===null)schedule(entryMs())});
 })();
