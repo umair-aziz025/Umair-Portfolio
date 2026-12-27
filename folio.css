@@ -133,27 +133,41 @@
 @keyframes helmetTilt{from{translate:0 6px;rotate:-2deg}to{translate:0 -10px;rotate:2deg}}
 @keyframes sheen{55%,100%{transform:translateX(100%)}}
 
-/* The owl uses the same WebP for the body and both hinged wings. */
+/* Keep the hit area stationary as the owl moves. */
+#contact .wings{position:relative;margin-inline:auto;width:min(86vw,73svh,1000px);mask-image:none}
 #contact .wings .owl-glow{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:auto;animation:none}
-#contact .wings .owl-glow:focus-visible{outline:2px solid #ff9138;outline-offset:-12px;border-radius:50%;opacity:1;animation:none}
+#contact .wings .owl-glow:focus-visible{outline:2px solid #ff9138;outline-offset:-10px;border-radius:50%}
+.guardian{display:none}
 @media(prefers-reduced-motion:no-preference){
- #contact .wings{position:relative;animation:owlHover 5.4s ease-in-out infinite paused}
- .wings img{clip-path:polygon(38% 0,62% 0,56% 58%,66% 72%,66% 100%,34% 100%,34% 72%,44% 58%)}
- .wings::before,.wings::after{
-  content:"";position:absolute;inset:0;background:url(assets/flight.webp) center/contain no-repeat;
-  transform-origin:43% 45%;clip-path:polygon(0 0,39% 0,43% 58%,34% 72%,0 72%);
-  animation:wingLift 5.4s ease-in-out infinite paused;
- }
- .wings::after{transform-origin:57% 45%;clip-path:polygon(61% 0,100% 0,100% 72%,66% 72%,57% 58%);--lift:-1}
- #contact .wings .owl-glow{mix-blend-mode:screen;
-  background:radial-gradient(ellipse 2.8% 5.8% at 47.65% 42.4%,#ffd783,#ff720089 30%,transparent),
-             radial-gradient(ellipse 2.8% 5.8% at 52.35% 42.4%,#ffd783,#ff720089 30%,transparent);
-  animation:owlEyes 5.4s ease-in-out infinite paused}
- #contact .wings.in-view,.wings.in-view::before,.wings.in-view::after,#contact .wings.in-view .owl-glow{animation-play-state:running}
+ .rigged img{visibility:hidden}
+ .rigged .guardian{display:block}
+ .guardian,.guardian span{display:block;position:absolute;pointer-events:none}
+ .guardian,.pinion,.guardian-head,.rim{inset:0}
+ .plumage{background:url(assets/flight.webp) no-repeat}
+ .guardian{--bass:0;animation:soar 5.6s ease-in-out infinite}
+ .pinion{animation:stroke 5.6s ease-in-out infinite;transition:rotate .75s,scale .8s}
+ .tip{animation:flexTip 5.6s ease-in-out infinite}
+ .guardian.alert .pinion{rotate:calc(var(--side)*2.8deg);scale:1.045 1}
+ .guardian-head{transform-origin:50% 48%;transition:transform .32s ease-out;animation:watchful 10s ease-in-out infinite}
+ .iris{width:1.65%;height:2.75%;top:42.45%;translate:-50% -50%;border-radius:50%;background:#ff8c16;box-shadow:0 0 9px #ff7e00;overflow:hidden}
+ .iris{clip-path:polygon(0 0,100% 48%,100% 100%,0 100%)}
+ .iris.right{clip-path:polygon(0 48%,100% 0,100% 100%,0 100%)}
+ .iris:before{content:"";position:absolute;inset:0;background:#fff8a6;opacity:calc(.1 + var(--bass)*.85)}
+ .pupil{inset:12% 22%;border-radius:50%;background:radial-gradient(circle at 65% 27%,#fff 10%,#2a1103 22%,#090401 75%);transform:translate(var(--look,0%),var(--nod,0%));transition:transform .18s}
+ .lid{inset:-5%;background:#251b14;animation:blinkOwl 8.7s infinite}
+ .guardian.alert .iris{box-shadow:0 0 5px #fff69a,0 0 14px 3px #ff7500}
+ .rim{background:radial-gradient(ellipse 21% 3% at 25% 34%,#ff9b38,transparent);transform:rotate(16deg);transform-origin:25% 34%;mix-blend-mode:screen;opacity:calc(.04 + var(--bass)*.8)}
+ .rim.right{background:radial-gradient(ellipse 21% 3% at 75% 34%,#ff9b38,transparent);transform-origin:75% 34%;transform:rotate(-16deg)}
+ .cinder{height:3px;width:3px;border-radius:50%;background:#ffe99d;box-shadow:0 0 5px 1px #ff7818;animation:loft linear infinite}
+ .wings:not(.in-view) :is(.guardian,.guardian span){animation-play-state:paused}
+ .wings.in-view .guardian{animation:awaken 1.45s cubic-bezier(.22,.74,.19,1) both,soar 5.6s ease-in-out infinite}
+ .wings.in-view .iris{animation:openEyes 1.4s both}
 }
-@keyframes owlHover{0%,100%{transform:translateY(1%)}50%{transform:translateY(-2%)}}
-@keyframes wingLift{
- 0%,100%{transform:rotate(calc(var(--lift,1)*2deg))}
- 48%{transform:rotate(calc(var(--lift,1)*-3deg)) rotateX(12deg)}
-}
-@keyframes owlEyes{0%,100%{opacity:.18}50%{opacity:.93}}
+@keyframes awaken{from{opacity:.16;scale:.83;translate:0 9%}to{opacity:1;scale:1;translate:0 0}}
+@keyframes openEyes{0%,28%{scale:1 .03}65%{scale:1 1.2}100%{scale:1}}
+@keyframes soar{50%{transform:translateY(-3%)}}
+@keyframes stroke{0%,100%{transform:rotate(calc(var(--side)*1.8deg))}52%{transform:rotate(calc(var(--side)*-4deg)) rotateX(14deg)}}
+@keyframes flexTip{0%,100%{rotate:calc(var(--side)*var(--flex))}57%{rotate:calc(-1*var(--side)*var(--flex))}}
+@keyframes watchful{0%,45%,100%{rotate:0deg}25%{rotate:-2deg}72%{rotate:2.4deg}}
+@keyframes blinkOwl{0%,40%,43%,90%,93%,100%{transform:translateY(-105%)}41.3%,91.4%{transform:translateY(0)}}
+@keyframes loft{0%,100%{opacity:0}25%{opacity:.9}100%{transform:translate(calc(var(--side)*-32px),-64px) scale(.3)}}

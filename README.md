@@ -104,7 +104,7 @@ My first-author paper combines equipment detection, worker tracking and a dashbo
 
 ## ⚙️ Motion and performance
 
-The opening owl uses scroll-aware frame playback. Contact follows the archive directly and displays a single owl with gently moving wings and glowing eyes, animated with CSS. Reduced motion keeps the artwork still.
+The opening owl uses scroll-aware frame playback. Contact follows the archive directly and displays a single owl with articulated feathers, cursor tracking and bass-reactive lighting. Reduced motion keeps the artwork still.
 
 Selected work shows three projects on desktop, two on tablets and one on phones. It advances one card after five seconds in view. Use the arrows, swipe or pause playback. Reduced motion starts the carousel paused.
 
@@ -118,6 +118,7 @@ CSS rotates the skills map while keeping labels upright and gently moves the hel
 | [styles.css](styles.css) | Responsive layouts, theme colours, signature lettering and glitch animations |
 | [folio.css](folio.css) | Project gallery, experience timeline, responsive skills map and section layouts |
 | [motion.js](motion.js) | Canvas rendering, owl playback, scroll transitions and particles |
+| [guardian.js](guardian.js) | Contact owl layers and pointer, touch and music responses |
 | [studio.js](studio.js) | Themes, command palette, terminal, GitHub statistics, skills and achievements |
 | [site.js](site.js) | Navigation, project filters, audio playback, frequency analysis and mechanical sounds |
 | [assets/](assets/) | Artwork and local Manrope, Inter, IBM Plex Mono and Mrs Saint Delafield fonts |
