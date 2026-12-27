@@ -425,5 +425,5 @@
    if(entry.target===deck){visibleDeck=entry.isIntersecting;schedule()}
   }
  },{threshold:.15});
- [deck,orbit,$('.fig'),$('.prize'),$('.medal')].forEach(el=>watch.observe(el));
+ [deck,orbit,$('.fig'),$('.prize'),$('.medal'),$('.wings')].forEach(el=>watch.observe(el));
 })();

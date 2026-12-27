@@ -1,7 +1,7 @@
 /* The header, hero and closing owl keep the original type and motion. */
 .cinema .hero{margin-bottom:0}
-.cinema #contact{margin-top:0}
-.folio,#skills,#highlights{mix-blend-mode:normal;position:relative;margin-block:0;padding-block:clamp(65px,8vw,132px);border-top:none}
+#contact,.cinema #contact{min-height:0;padding-block:clamp(30px,4vw,62px) 112px;margin-top:0}
+.folio,#skills,#highlights{mix-blend-mode:normal;position:relative;margin-block:0;padding-block:clamp(30px,3vw,48px);border-top:none}
 .folio h2,#skills h2,#highlights h2{font:600 clamp(3rem,5.25vw,6rem)/1.12 var(--serif);letter-spacing:-.06em;margin:18px 0 28px}
 .folio .label{margin:0;white-space:normal;line-height:1.65}
 .folio :is(p,.tech){color:var(--muted);line-height:1.65}
@@ -51,7 +51,8 @@
 #highlights{padding-bottom:0}
 .honors a,.rail article{background:linear-gradient(115deg,color-mix(in srgb,var(--warm) 6%,transparent),transparent);border:1px solid var(--line);border-radius:14px;padding:22px}
 .honors a+a{margin-top:12px}
-#highlights .logbook{margin-bottom:0;padding-bottom:34px}
+#highlights .logbook{margin-bottom:0;padding-block:clamp(30px,3vw,48px) 0;scroll-margin-top:var(--head)}
+#highlights :is(.logbook,.credentials){margin-top:clamp(46px,5vw,76px)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .work,.visual>*{transition:scale .38s,border-color .38s,translate .38s}
  .work:hover{border-color:var(--gold);translate:0 -4px}
@@ -84,7 +85,7 @@
  #orbit button{position:static;transform:none!important}
  #orbit .core,.network{display:none}
 }
-.folio,#skills,#highlights{padding-top:max(calc(var(--head) + 22px),8vw);scroll-margin-top:0}
+.folio,#skills,#highlights{scroll-margin-top:calc(var(--head) + 12px)}
 .rail article{padding:0;overflow:hidden;flex-basis:min(100%,max(30%,280px))}
 .rail article button{border:none}
 .rail article:hover{border-color:var(--warm)}
@@ -131,3 +132,26 @@
 @keyframes driftArtwork{from{translate:0 5px}to{translate:0 -7px}}
 @keyframes helmetTilt{from{translate:0 6px;rotate:-2deg}to{translate:0 -10px;rotate:2deg}}
 @keyframes sheen{55%,100%{transform:translateX(100%)}}
+
+/* The owl uses the same WebP for the body and both hinged wings. */
+@media(prefers-reduced-motion:no-preference){
+ #contact .wings{position:relative;animation:owlHover 5.4s ease-in-out infinite paused}
+ .wings img{clip-path:polygon(38% 0,62% 0,56% 58%,66% 72%,66% 100%,34% 100%,34% 72%,44% 58%)}
+ .wings::before,.wings::after{
+  content:"";position:absolute;inset:0;background:url(assets/flight.webp) center/contain no-repeat;
+  transform-origin:43% 45%;clip-path:polygon(0 0,39% 0,43% 58%,34% 72%,0 72%);
+  animation:wingLift 5.4s ease-in-out infinite paused;
+ }
+ .wings::after{transform-origin:57% 45%;clip-path:polygon(61% 0,100% 0,100% 72%,66% 72%,57% 58%);--lift:-1}
+ .owl-glow{position:absolute;inset:0;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 2.8% 5.8% at 47.65% 42.4%,#ffd783,#ff720089 30%,transparent),
+             radial-gradient(ellipse 2.8% 5.8% at 52.35% 42.4%,#ffd783,#ff720089 30%,transparent);
+  animation:owlEyes 5.4s ease-in-out infinite paused}
+ #contact .wings.in-view,.wings.in-view::before,.wings.in-view::after,.wings.in-view .owl-glow{animation-play-state:running}
+}
+@keyframes owlHover{0%,100%{transform:translateY(1%)}50%{transform:translateY(-2%)}}
+@keyframes wingLift{
+ 0%,100%{transform:rotate(calc(var(--lift,1)*2deg))}
+ 48%{transform:rotate(calc(var(--lift,1)*-3deg)) rotateX(12deg)}
+}
+@keyframes owlEyes{0%,100%{opacity:.18}50%{opacity:.93}}

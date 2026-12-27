@@ -104,7 +104,7 @@ My first-author paper combines equipment detection, worker tracking and a dashbo
 
 ## ⚙️ Motion and performance
 
-The opening owl uses scroll-aware frame playback. Contact follows the archive directly and displays a single static owl. Reduced motion keeps the artwork still.
+The opening owl uses scroll-aware frame playback. Contact follows the archive directly and displays a single owl with gently moving wings and glowing eyes, animated with CSS. Reduced motion keeps the artwork still.
 
 Selected work shows three projects on desktop, two on tablets and one on phones. It advances one card after five seconds in view. Use the arrows, swipe or pause playback. Reduced motion starts the carousel paused.
 
@@ -153,7 +153,7 @@ The GitHub repository is connected to [Vercel production](https://umair-portfoli
 
 - [ ] Test a desktop browser, a phone in portrait and landscape, and a phone requesting the desktop site.
 - [ ] Scroll in both directions. Check the opening animation and confirm scrolling to Contact loads no additional reels.
-- [ ] Check Home, Back to top, the idle replay and the final static owl.
+- [ ] Check Home, Back to top, the idle replay and the closing owl.
 - [ ] Confirm the MP3 stays unloaded until sound is enabled. Test pause, resume, looping and the visualiser.
 - [ ] Try all five themes, touch gestures, keyboard navigation and reduced motion.
 - [ ] Verify the project filters, case studies, publication link and CV download on the production URL.
