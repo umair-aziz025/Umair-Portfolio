@@ -180,9 +180,8 @@
   const tau=Math.PI*2;
   const amber=(r,g,b)=>smooth(120,180,r)*smooth(12,37,g-b)*smooth(8,24,r-g);
   function clear(){ctx.clearRect(0,0,896,504)}
-  function draw(source,track,now,openness=1){
+  function draw(source,track,now,openness=1,charge=1,scene=1){
    clear();
-   if(openness<.07)return;
    const phase=now/1000*tau/3.8;
    const breathing=eyePulse(now);
    for(let side=0;side<2;side++){
@@ -201,9 +200,10 @@
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
      const k=(y*size+x)*4,dx=x-mx,dy=y-my;
      const rho=Math.hypot(dx,dy)/radius;
-     if(rho<.29||rho>1.08)continue;
+     if(rho<.25||rho>1.17)continue;
      const r=src[k],g=src[k+1],b=src[k+2];
-     const mask=amber(r,g,b)*smooth(.29,.53,rho)*(1-smooth(.91,1.08,rho))*openness;
+     const irisColor=Math.max(amber(r,g,b),smooth(105,165,r)*smooth(7,27,g-b)*smooth(5,22,r-g));
+     const mask=irisColor*smooth(.25,.42,rho)*(1-smooth(.98,1.17,rho));
      if(mask<.02)continue;
      const theta=Math.atan2(dy,dx);
      // Re-map the visible lower arc so rotating texture cannot pull an eyelid
@@ -226,9 +226,29 @@
      const shine=(.32+.14*breathing+.14*beat)*sweep+.09*follow;
      const dark=.22*(1-sweep);
      const baseR=r+(rr-r)*blend,baseG=g+(gg-g)*blend,baseB=b+(bb-b)*blend;
-     dst[k]=baseR*(1-dark)+(255-baseR)*shine;
-     dst[k+1]=baseG*(1-dark)+(228-baseG)*shine;
-     dst[k+2]=baseB*(1-dark)+(121-baseB)*shine*.66;
+     const fullR=baseR*(1-dark)+(255-baseR)*shine;
+     const fullG=baseG*(1-dark)+(228-baseG)*shine;
+     const fullB=baseB*(1-dark)+(121-baseB)*shine*.66;
+     // Boot sequence from the hero: thin crescents ignite in opposite directions,
+     // sweep around the real iris, then expand inward to a complete amber ring.
+     const direction=side===0?1:-1;
+     const wrap=v=>((v%tau)+tau)%tau;
+     const travel=wrap((theta-Math.PI*.48)*direction-charge*1.65);
+     const extent=charge*tau*1.32;
+     const sweepOn=1-smooth(extent-.22,extent+.13,travel);
+     const rim=smooth(.80-charge*.38,.86-charge*.38,rho);
+     const inner=smooth(.22,.37,charge)*(1-smooth(.64,.86,charge))*
+      Math.exp(-Math.pow((rho-.62)/.065,2))*
+      (1-smooth(extent*.72-.15,extent*.72+.2,wrap(travel+2.5)));
+     const complete=smooth(.72,1,charge);
+     const lit=clamp((sweepOn*rim+inner)*(1-complete)+complete,0,1)*
+      smooth(0,.055,charge)*openness;
+     // The source remains textured even when the iris powers off; a real
+     // narrowed eyelid is never replaced by a painted black disk.
+     const dim=.045+.075*scene;
+     dst[k]=r*dim+(fullR-r*dim)*lit;
+     dst[k+1]=g*dim+(fullG-g*dim)*lit;
+     dst[k+2]=b*dim+(fullB-b*dim)*lit;
      dst[k+3]=Math.round(mask*255);
     }
     ctx.putImageData(output,x0,y0);
@@ -257,7 +277,16 @@
   style.opacity=String(openness*clampEye(.24+pulse*.60+beat*.22,0,1));
  }
  function hideEyeLight(){
-  cancelAnimationFrame(eyeFrame);eyeFrame=0;eyeLight.style.opacity='0';circuit.clear();irises.clear();
+  cancelAnimationFrame(eyeFrame);eyeFrame=0;eyeLight.style.opacity='0';
+  video.style.filter='';circuit.clear();irises.clear();
+ }
+ // Match the reference's dark awakening, clockwise/counter-clockwise iris
+ // scan, fully lit face, and natural blink. Keep the original film timing.
+ function filmStage(t){
+  const scene=1-.90*smooth(1.12,1.96,t)*(1-smooth(2.20,2.66,t));
+  const charge=clampEye(1-smooth(1.20,1.98,t)+smooth(2.00,2.60,t),0,1);
+  const openness=1-smooth(2.67,2.92,t)*(1-smooth(2.98,3.24,t));
+  return {scene,charge,openness};
  }
  function filmEyes(now){
   eyeFrame=0;
@@ -265,11 +294,12 @@
   const t=video.currentTime,index=clampEye(t*5,0,eyeTrack.length-1);
   const i=Math.floor(index),q=index-i,a=eyeTrack[i],b=eyeTrack[Math.min(i+1,eyeTrack.length-1)];
   const p=a.map((v,k)=>v+(b[k]-v)*q);
-  // The eyelids narrow at the peak; don't paint light across the closed eye.
-  const openness=.20+.80*clampEye(Math.abs(t-2.91)/.26,0,1);
-  lightEyes(...p,now,openness);
-  if(video.readyState>=2)irises.draw(video,irisAt(t),now,openness);
-  const energy=smooth(.95,1.55,t)*(1-smooth(3.55,4.45,t));
+  const {scene,charge,openness}=filmStage(t);
+  video.style.filter='brightness('+scene.toFixed(3)+')';
+  // No false glow while the rings are dark or the eyelids are closing.
+  lightEyes(...p,now,openness*smooth(.55,.97,charge));
+  if(video.readyState>=2)irises.draw(video,irisAt(t),now,openness,charge,scene);
+  const energy=smooth(2.37,2.67,t)*(1-smooth(3.55,4.45,t));
   circuit.draw(...p,(t-1.55)/2,energy*(.88+beat*.12));
   eyeFrame=requestAnimationFrame(filmEyes);
  }
