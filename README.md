@@ -96,7 +96,7 @@ My first-author paper combines equipment detection, worker tracking and a dashbo
 
 ## ⚙️ Motion and performance
 
-The opening owl uses scroll-aware frame playback. Each view ends with Contact and displays a single owl with articulated feathers, cursor tracking and bass-reactive lighting. Reduced motion keeps the artwork still.
+The opening owl uses scroll-aware frame playback. Each view ends with Contact and displays the original spread-wing owl. A trimmed, reversible excerpt from the closing film plays on viewport entry and after 15 seconds at rest, then returns to the identical first-frame still. Reduced motion keeps the artwork still; playback is muted and deferred until the owl is visible.
 
 Selected work shows three projects on desktop, two on tablets and one on phones. It advances one card after five seconds in view. Use the arrows, swipe or pause playback. Reduced motion starts the carousel paused.
 
@@ -110,7 +110,7 @@ CSS rotates the skills map while keeping labels upright and gently moves the hel
 | [styles.css](styles.css) | Responsive layouts, theme colours, signature lettering and glitch animations |
 | [folio.css](folio.css) | Project gallery, experience timeline, responsive skills map and section layouts |
 | [motion.js](motion.js) | Canvas rendering, owl playback, scroll transitions and particles |
-| [guardian.js](guardian.js) | Contact owl layers and pointer, touch and music responses |
+| [guardian.js](guardian.js) | Contact owl cinematic playback and viewport/reduced-motion handling |
 | [studio.js](studio.js) | Themes, command palette, terminal, GitHub statistics, skills and achievements |
 | [site.js](site.js) | Navigation, project filters, audio playback, frequency analysis and mechanical sounds |
 | [assets/](assets/) | Artwork and local Manrope, Inter, IBM Plex Mono and Mrs Saint Delafield fonts |
