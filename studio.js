@@ -175,7 +175,7 @@
   target.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],
    {duration:760,easing:'cubic-bezier(.19,1,.22,1)',delay:target.matches('p+p')?90:0,fill:'backwards'});
  }),{threshold:.14});
- all('.bio p,.numbers,#stats,.honors a').forEach(a=>seen.observe(a));
+ all('.work,.timeline article,.numbers,#stats,.honors a,.fig').forEach(a=>seen.observe(a));
  async function loadStats(){
   try{
    const res=await fetch('https://api.github.com/users/umair-aziz025',{credentials:'omit'});
@@ -245,7 +245,7 @@
   study.scrollTop=0;study.querySelector('.dismiss').focus()
  }
  all('[data-study]').forEach(b=>b.onclick=()=>show(b.dataset.study));
- const sections={home:'Home',projects:'Projects',research:'Research paper',about:'About me',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
+ const sections={home:'Home',projects:'Projects',research:'Research paper',about:'About me',experience:'Full-stack experience',balance:'AI Balance Assist',dukaan:'Dukaan Saathi',nazar:'NazarSaathi',skills:'Skills & tools',highlights:'Achievements',writeups:'CTF write-ups',contact:'Contact'};
  const jump=k=>{
   $('#'+k).scrollIntoView({behavior:'instant'});
   if(k==='home')window.dispatchEvent(new Event('portfolio:home'));
@@ -315,258 +315,35 @@
    if(!e.repeat)palette(true)
   }
  });
- // Rotate actual 3D coordinates, then project them onto accessible HTML buttons.
- const nodes=[['Python','YOLOv8l worker tracking','research'],['React','RAGShield interface','projects'],['IPFS','Encrypted evidence storage','audit'],['Node.js','Phishing awareness lessons','phishguard'],['Flask','Safety monitoring dashboard','research'],['Ethereum','Evidence permissions','audit'],['TypeScript','LLM risk reports','projects'],['SQLite','Audit records','audit'],['YOLOv8l','PPE detection','research'],['Burp Suite','Web security write-ups','writeups'],['Vite','RAGShield development','projects'],['PostgreSQL','Safety session logs','research']];
- const orbit=$('#orbit'),canvas=orbit.querySelector('canvas'),ctx=canvas.getContext('2d');
- const projects={research:'Safety Compliance Detection',projects:'RAGShield',audit:'Pentest Audit Trail',phishguard:'PhishGuard',writeups:'CTF field notes'};
- const uses=['Tracks workers across video frames to connect detections to a person.','Displays scan findings alongside the retrieved text that triggered them.','Stores encrypted evidence separately from its verification record.','Delivers phishing simulations and the lessons that follow.','Serves the monitoring dashboard and session results.','Records evidence permissions and verification events.','Structures LLM test results for the reporting interface.','Keeps audit records available for review.','Detects protective equipment in video frames.','Inspect HTTP requests and responses while tracing web challenges.','Builds the scanner’s front end.','Stores safety events for each monitoring session.'];
- let angle=0,visible=false,frame,previous=0;
- const buttons=nodes.map(([name,desc,link],i)=>{
-  const b=document.createElement('button');b.textContent=name;
-  function display(){
-   for(const a of orbit.querySelectorAll('button'))a.setAttribute('aria-pressed',String(a===b));
-   $('#skilldetail').innerHTML=`<small>${desc}</small><h3>${name}</h3><p>${uses[i]}</p><a href="#${link}">${projects[link]} ↗</a>`
+
+ // Static SVG connections keep targets steady for touch and keyboard navigation.
+ const orbit=$('#orbit'), lines=$('.network');
+ const skills=[
+  ['React','RAGShield','projects','Show scan findings alongside the document text that triggered them.'],
+  ['MoveNet','AI Balance Assist','balance','Track movement on a phone during a balance assessment.'],
+  ['Firebase','Dukaan Saathi','dukaan','Connect shopkeepers and customers with shared order updates.'],
+  ['Node.js','AI Balance Assist','balance','Run the Express API for staff access and patient invitations.'],
+  ['YOLOv8l','Safety compliance','research','Detect protective gear and associate it with each worker.'],
+  ['IPFS','Pentest Audit Trail','audit','Store encrypted evidence separately from its verification record.'],
+  ['Burp Suite','CTF write-ups','writeups','Inspect requests and responses while solving web challenges.'],
+  ['Python','Safety compliance','research','Track workers across frames and serve results through Flask.']
+ ];
+ skills.forEach(([name,project,id,description],i)=>{
+  const angle=i*Math.PI/4, x=50+39*Math.sin(angle), y=50-39*Math.cos(angle);
+  const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+  line.setAttribute('d','M50 50L'+x+' '+y);
+  lines.append(line);
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.style.left=x+'%';b.style.top=y+'%';
+  function select(){
+   for(const el of orbit.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===b));
+   for(const path of lines.children)path.classList.toggle('active',path===line);
+   $('#skilldetail').innerHTML=`<small>In practice</small><h3>${name}</h3><p>${description}</p><a href="#${id}">${project} ↗</a>`;
   }
-  b.onpointerenter=b.onfocus=b.onclick=display;orbit.append(b);if(!i)display();return b
+  b.onclick=b.onfocus=select;
+  b.onpointerenter=e=>{if(e.pointerType==='mouse')select()};
+  orbit.append(b);
+  if(!i)select();
  });
- function draw(now=0){
-  const w=orbit.clientWidth,h=orbit.clientHeight;if(!w||!h)return;
-  if(canvas.width!==2*w||canvas.height!==2*h){canvas.width=2*w;canvas.height=2*h;ctx.scale(2,2)}
-  ctx.clearRect(0,0,w,h);
-  if(!orbit.matches(':hover,:focus-within')&&!reduced.matches)angle+=Math.max(0,Math.min(50,now-previous))*.00024;
-  previous=now;
-  const sizes=buttons.map(b=>[b.offsetWidth,b.offsetHeight]);
-  const pts=buttons.map((b,i)=>{
-   const a=i*Math.PI/6+angle,z=Math.sin(a),radius=i%2?.355:.435;
-   const x=w*(.5+radius*Math.cos(a)),v=h*(.5+radius*z);
-   return [x,v,z]
-  });
-  // Separate labels in screen space when near and far points cross.
-  for(let pass=0;pass<6;pass++){
-   pts.forEach((a,i)=>{
-    for(let j=0;j<i;j++){
-     const b=pts[j],dx=a[0]-b[0],dy=a[1]-b[1];
-     const gap=(sizes[i][0]+sizes[j][0])*.5+4;
-     if(Math.abs(dx)<gap&&Math.abs(dy)<sizes[i][1]+4){
-      const push=(sizes[i][1]+4-Math.abs(dy))*.5;
-      a[1]+=Math.sign(dy||1)*push;b[1]-=Math.sign(dy||1)*push;
-     }
-    }
-    a[0]=Math.max(sizes[i][0]/2,Math.min(w-sizes[i][0]/2,a[0]));
-    a[1]=Math.max(16,Math.min(h-16,a[1]));
-   })
-  }
-  buttons.forEach((b,i)=>{
-   const [x,y,z]=pts[i];
-   b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${.9+.13*z})`;
-   b.style.zIndex=Math.round(10+z*9);b.style.opacity=.8+z*.2;
-  });
-  const active=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
-  for(const [i,r] of [.435,.355,.28].entries()){
-   ctx.beginPath();ctx.ellipse(w/2,h/2,w*r,h*r,0,0,2*Math.PI);
-   ctx.strokeStyle=i===active%2?'#ffb16eb5':'#ffb16e4a';ctx.lineWidth=.9;ctx.stroke();
-   ctx.beginPath();ctx.ellipse(w/2,h/2,w*r,h*r,0,angle*3+i*2,angle*3+i*2+.22);
-   ctx.strokeStyle='#ffcd98';ctx.lineWidth=2;ctx.stroke()
-  }
-  if(active>=0){
-   const [x,y]=pts[active],a=Math.atan2(y-h/2,x-w/2);
-   const sx=w*(.5+.18*Math.cos(a)),sy=h*(.5+.18*Math.sin(a));
-   ctx.save();ctx.shadowColor='#ff8c32';ctx.shadowBlur=9;ctx.strokeStyle='#ffca8c';ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y);ctx.stroke();
-   const t=(now%1450)/1450;
-   ctx.beginPath();ctx.arc(sx+(x-sx)*t,sy+(y-sy)*t,2.4,0,Math.PI*2);ctx.fillStyle='#fff1ce';ctx.fill();ctx.restore()
-  }
- }
- function spin(t){if(!visible)return;if(t-previous>=33)draw(t);if(!reduced.matches)frame=requestAnimationFrame(spin)}
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible){draw();frame=requestAnimationFrame(spin)}}).observe(orbit);
- new ResizeObserver(()=>draw(previous)).observe(orbit);
- reduced.addEventListener('change',()=>{cancelAnimationFrame(frame);if(visible)frame=requestAnimationFrame(spin)})
-})();
-
-// Seek the submitted films at most once per decoded frame, in either direction.
-(()=>{
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const clamp=x=>Math.min(1,Math.max(0,x));
- const mobile=window.touchReels;
- function mobileClip(original,id){
-  const video=document.createElement('canvas');
-  video.width=576;video.height=324;
-  video.dataset.src=original.dataset.src;
-  const ctx=video.getContext('2d');
-  if(!ctx)return null;
-  video.style.backgroundImage='url("'+original.poster+'")';
-  video.style.backgroundSize='contain';
-  original.replaceWith(video);
-  let last=-1;
-  return {video,set(p){
-    const index=Math.round(p*(mobile.counts[id]*12-1));
-    if(index===last)return;
-    const sheet=Math.floor(index/12),cell=index%12;
-    const source=mobile.get(id,sheet);
-    if(!source)return;
-    if(source.ready){
-      ctx.drawImage(source.img,cell%4*576,Math.floor(cell/4)*324,576,324,0,0,576,324);
-      video.style.backgroundImage='none';
-      last=index;
-      mobile.get(id,sheet+(cell>=6?1:-1));
-    }
-  }};
- }
- const groups=[...document.querySelectorAll('.sequence')].map(el=>{
-  const stage=el.firstElementChild;
-  const clips=[...el.querySelectorAll('video')].map(video=>{
-   let target=0,watchdog,retried=false;
-   function seek(){
-    if(video.error||video.seeking||video.readyState<1||!Number.isFinite(video.duration))return;
-    const time=Math.min(video.duration-.05,Math.round(target*video.duration*20)/20);
-    if(Math.abs(video.currentTime-time)<=.024)return;
-    video.currentTime=time;
-    clearTimeout(watchdog);
-    watchdog=setTimeout(()=>{
-     if(!video.seeking||retried||reduced.matches)return;
-     const rect=video.getBoundingClientRect();
-     if(rect.bottom>0 && rect.top<innerHeight){
-      retried=true;
-      video.load();
-     }
-    },2400);
-   }
-   video.addEventListener('seeked',()=>{clearTimeout(watchdog);retried=false;seek()});
-   video.addEventListener('loadedmetadata',seek);
-   const native={video,set(p){target=p;seek()}};
-   if(!mobile)return native;
-   const id=Number(video.dataset.src.slice(6,8))-1;
-   const compact=mobileClip(video,id);
-   if(!compact)return native;
-   // A missing or corrupt mobile file falls back to the original MP4.
-   return {get video(){return compact.video.isConnected?compact.video:video},set(p){
-     if(!mobile.failed.has(id))return compact.set(p);
-     if(compact.video.isConnected){
-       compact.video.replaceWith(video);
-       video.muted=true;video.preload='auto';video.src=video.dataset.src;request();
-     }
-     native.set(p);
-   }};
-  });
-  return {stage,el,clips};
- });
- const preload=new IntersectionObserver(entries=>{
-  for(const e of entries){
-   if(!e.isIntersecting||reduced.matches){
-    for(const v of e.target.querySelectorAll('video[src]')){
-     v.removeAttribute('src');v.load();
-    }
-    continue;
-   }
-   if(mobile){
-    for(const surface of e.target.querySelectorAll('canvas[data-src]')){
-      mobile.warm(Number(surface.dataset.src.slice(6,8))-1);
-    }
-   }
-   for(const v of e.target.querySelectorAll('video'))if(!v.hasAttribute('src')){
-    v.muted=true;v.preload='auto';v.src=v.dataset.src;
-   }
-  }
- },{rootMargin:'110% 0px'});
- // One visible subject across each movie / chapter / movie boundary.
- const docks=['.medal','.core','.prize'].map((selector,i)=>{
-  const image=document.querySelector(selector);
-  const chapter=image.closest('section,#skills');
-  const floating=image.cloneNode(false);
-  floating.className='traveller';floating.loading='eager';
-  document.body.append(floating);
-  return {image,chapter,floating,arrival:groups[i],departure:groups[i+1]};
- });
- const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
- function connect(){
-  const paths=[];
-  for(const {image,chapter,floating,arrival,departure} of docks){
-   const end=arrival.el.getBoundingClientRect().bottom;
-   const start=departure.el.getBoundingClientRect().top;
-   const h=arrival.stage.offsetHeight;
-   const incoming=h-end<=start;
-   // End the approach before the next take can start, even on very tall displays.
-   const gap=start-end;
-
-   const distance=incoming?h-end:start;
-
-   const target=image.getBoundingClientRect();
-   const cy=target.top+target.height/2;
-   const cx=target.left+target.width/2;
-   // Leave the entire chapter readable at the navigation anchor, even when
-   // the viewport is taller than the content or very short in landscape.
-   const inset=parseFloat(getComputedStyle(chapter).scrollMarginTop)||0;
-   const edge=Math.max(1,Math.min((gap+h)*.48,incoming
-     ? Math.min(.84*h,h-inset)
-     : Math.min(.94*gap,h,Math.max(.84*h,start-cy+.32*h))));
-   const longExit=!incoming && target.bottom-start < -edge;
-   const center=document.documentElement.clientWidth/2;
-
-   const moving=!reduced.matches && distance>=0 && distance<edge;
-   const ownsImage=moving && !longExit;
-   image.style.visibility=ownsImage?'hidden':'';
-   floating.hidden=!moving;
-   if(moving){
-    const ratio=distance/edge;
-    const u=smooth(ratio/(incoming?.86:1));
-    const src=incoming?arrival.clips.at(-1).video:departure.clips[0].video;
-    const full=src.offsetWidth;
-    const native=Math.min(target.width,target.height*16/9);
-    const size=full+(native-full)*u;
-    const x=center+(longExit?0:cx-center)*u;
-    // Follow the landing point while the page itself moves underneath.
-    const aim=incoming?cy-edge*(.86-ratio)*(1-smooth((ratio-.37)/.49))
-      :cy+edge*(1-ratio)*(1-smooth((ratio-.78)/.22));
-    const y=h/2+((longExit?h*.91:aim)-h/2)*u;
-    floating.style.width=size+'px';
-    floating.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
-    floating.style.opacity=longExit?1-smooth((ratio-.42)/.58):1;
-    if(!longExit){
-     chapter.style.opacity=smooth((ratio-(incoming?.70:.73))/.24);
-    }else chapter.style.opacity='';
-    paths.push({x,y,radius:Math.min(size*.20,h*.37),u:incoming?ratio:1-ratio});
-   }else chapter.style.opacity='';
-  }
-  window.dispatchEvent(new CustomEvent('embers',{detail:paths}));
- }
- let raf=0,last=-1,previousCue=null;
- function draw(){
-  raf=0;connect();if(reduced.matches)return;
-  for(const {stage,el,clips} of groups){
-   const r=el.getBoundingClientRect(),h=stage.offsetHeight;
-   if(!h||r.top>innerHeight||r.bottom<0)continue;
-   const raw=-r.top/(r.height-h),p=clamp(raw)*clips.length;
-   const first=el===groups[0].el,final=el===groups.at(-1).el;
-   stage.style.visibility=(!first&&raw<=0)||(!final&&raw>=1)?'hidden':'';
-   const index=Math.min(clips.length-1,Math.floor(p));
-   const t=p-index;
-   const n=Number(clips[index].video.dataset.src.slice(6,8));
-   if(raw>0&&raw<1&&last!==n){last=n;dispatchEvent(new CustomEvent('scenechange',{detail:n-3}))}
-   const depth=Math.sin(t*Math.PI);
-   stage.style.setProperty('--aura',.38+.57*depth);
-   if(raw>=0&&raw<=1){
-    const cue=t<[.36,.51,.57,.46,.61][n-7]?0:1;
-    if(previousCue?.n===n && previousCue.cue!==cue)
-     dispatchEvent(new CustomEvent('latch',{detail:cue}));
-    previousCue={n,cue};
-   }
-   if(n!==11)stage.style.opacity=first?clamp((innerHeight-r.top)/(.64*h)):1;
-   clips.forEach(({video,set},i)=>{
-    const q=clamp(p-i);
-    const k=Number(video.dataset.src.slice(6,8));
-    const zoom=k===7?1+.32*clamp(q*3):k===11?1+.30*clamp((1-q)*3):k===9?1.52:1.32;
-    video.style.setProperty('--zoom',zoom*100+'%');
-    video.style.transform='scale('+(1+.065*Math.sin(q*Math.PI))+')';
-    video.style.opacity=clips.length===1?1:i===0?clamp((1.025-p)*20):clamp((p-.975)*20);
-    if(clips.length===1 || Math.abs(p-i-.5)<.65)set(q);
-   });
-  }
- }
- function request(){if(!raf)raf=requestAnimationFrame(draw)}
- if(mobile)window.addEventListener('reelready',request);
- for(const {el} of groups)preload.observe(el);
- for(const type of ['scroll','resize','pageshow','load'])window.addEventListener(type,request,{passive:true});
- reduced.addEventListener('change',()=>{for(const {el} of groups){preload.unobserve(el);preload.observe(el)}request()});
- new ResizeObserver(request).observe(document.querySelector('main'));
- request();
 })();

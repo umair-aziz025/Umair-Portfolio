@@ -86,39 +86,6 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   grad.addColorStop(.37,'#ff601a28');grad.addColorStop(1,'#ff641500');
   g.fillStyle=grad;g.fillRect(0,0,48,48);
 
-  // Sample the lit contours so the particles start and end on the actual subjects.
-  const count=2200;
-  const points = art.map(()=>null);
-  const orbit = Array.from({length:count},(_,i)=>{
-    const y=1-2*(i+.5)/count;
-    const a=i*2.3999632297;
-    return {y,angle:a,r:Math.sqrt(1-y*y),j:random(),b:random(),c:random()};
-  });
-  function mapImage(el,i) {
-    if(reduced.matches || points[i] || !el.naturalWidth) return;
-    const map=document.createElement('canvas');
-    const mw=222,mh=Math.round(222*el.naturalHeight/el.naturalWidth);
-    map.width=mw;map.height=mh;
-    const p=map.getContext('2d',{willReadFrequently:true});
-    p.drawImage(el,0,0,mw,mh);
-    let raw;
-    try {raw=p.getImageData(0,0,mw,mh).data;} catch {return;}
-    const bright=[];
-    for(let j=0;j<raw.length;j+=4){
-      const weight=(raw[j]*.72+raw[j+1]*.28)/255;
-      if(weight>.095 && random()<Math.sqrt(weight)){
-        const idx=j/4;
-        bright.push([(idx%mw)/mw-.5,Math.floor(idx/mw)/mh-.5,weight]);
-      }
-    }
-    if(!bright.length)return;
-    points[i]=Array.from({length:count},()=>bright[Math.floor(random()*bright.length)]);
-  }
-  art.forEach((node,i)=>{
-    const img=node.querySelector('img');
-    if(img.complete)mapImage(img,i);
-    else img.addEventListener('load',()=>mapImage(img,i),{once:true});
-  });
   function clearStyles(){
     for (const el of [...art,...copies,...footers.filter(Boolean),wings]) {
       el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('pointer-events');
@@ -137,7 +104,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   let decoding=0,flightStop=0;
   const pending={ready:false};
   let opening=scrollY<5 && !location.hash && !reduced.matches;
-  let lastScene=-1, drawnReel=-1;
+  let drawnReel=-1;
   let openingRequested=null, start=0, lastFrame='', contactTop=0;
   document.documentElement.classList.add('cinema');
 
@@ -204,7 +171,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     return clamp((scroll-handoff)/Math.max(1,stop-handoff));
   }
   // Home links wait for the top. A manual return can start sooner, once
-  // the owl is back in its resting pose and the shield reel has ended.
+  // the owl is back in its resting pose.
   const heroRestMs=15000;
   let idleReplayAt=0;
   let replayUntil=0,low=scrollY,peak=scrollY,armed=false;
@@ -225,7 +192,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
   });
   function movie(ms,scroll,poses){
     const y=Math.max(0,scroll);
-    const restingEnd=layout[0].end+.06*(layout[1].top-layout[0].end);
+    const restingEnd=layout[0].end+.06*(h);
     // Require a distinct downward excursion and upward turn. Ignore wheel
     // jitter and elastic overscroll, and rearm only after another descent.
     low=Math.min(low,y);
@@ -269,41 +236,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
         return -1;
       }
     }
-    // Warm the next transition while the preceding artwork is still visible.
-    if(mobile)for(let i=0;i<4;i++){
-      if(scroll>=layout[i].top-h*.4 && scroll<=layout[i].end+h*.1)mobile.warm(i+1);
-    }
-    const center=Math.min(w*(small?1.17:1.05),h*1.52);
-    for(let i=0;i<4;i++){
-      const b=layout[i+1];
-      const a=layout[i];
-      if(scroll<a.end || scroll>b.top)continue;
-      const u=(scroll-a.end)/Math.max(1,b.top-a.end);
-      const t=clamp((u-.06)/.88);
-      if(t===0 || t===1){
-        sheet(i+1,t===0?0:9);sheet(i+1,t===0?1:8);
-        break;
-      }
-      const left=poses[i],right=poses[i+1];
-      const enter=range(0,.32,t),exit=i===3?0:range(.68,1,t);
-      const blend=(l,c,r)=>mix(mix(l,c,enter),r,exit);
-      const alpha=range(0,.10,t)*(1-range(i===3?.86:.90,1,t));
-      // Move through the owl's iris, then pull the shield forward before docking.
-      const push=i===0 ? 1+(small?.48:.22)*range(.06,.28,t)*(1-range(.32,.51,t))
-        +(small?.52:.32)*range(.5,.72,t)*(1-range(.72,.96,t)) : 1;
-      const width=push*blend(left.h*(i===0?16/9:2.2),i===3?mix(center,Math.min(w,h*1.52),range(.5,.9,t)):center,right.h*2.2);
-      if(show(i+1,i===3?t*1.09:t,blend(left.x,w/2,right.x),blend(left.y,h*(i===0?.50:.56),right.y),width,alpha)){
-        for(const j of [i,i+1]){
-          art[j].style.opacity*=1-alpha;
-          const fade=1-range(.025,.15,Math.min(t,1-t));
-          copies[j].style.opacity*=fade;
-          if(fade<.5)copies[j].style.pointerEvents="none";
-        }
-        return i;
-      }
-      break;
-    }
-    // Anchor the last frame of the vault movie to the opening pose of the flight.
+    // Anchor the still backdrop to the opening pose of the flight.
     const travel=scroll-handoff;
     if(travel< -h && finale.style.transform){finale.style.transform="";finale.style.opacity=""}
     if(travel> -h && travel<contactTop-handoff+h){
@@ -339,11 +272,10 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     handoff=finale.parentNode.getBoundingClientRect().bottom+sy-finalHeight;
 
     if (reduced.matches){
-      ctx.clearRect(0,0,w,h);finale.style.cssText='';wings.style.visibility='';
+      ctx.clearRect(0,0,w,h);finale.style.cssText='';wings.style.visibility='';film.style.opacity=0;
       cancelAnimationFrame(frame);frame=0;
       return;
     }
-    art.forEach((node,i)=>mapImage(node.firstElementChild,i));
     lastY=-1;
     if(!frame) frame=requestAnimationFrame(draw);
   }
@@ -389,7 +321,7 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
         const push=Math.max(0,1-Math.hypot(dx,dy)/155)**2;
         x+=dx*push*1.65;y+=dy*push*1.65;
       }
-      if(i<9 && scroll>layout[4].focus){
+      if(i<9 && scroll>layout[0].focus){
         const near=1+s.z*2.8;
         ctx.globalAlpha=.11+.10*sin(j);
         ctx.drawImage(glow,x-9*near,y-9*near,18*near,18*near);
@@ -405,102 +337,24 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
     }
     ctx.globalAlpha=1;
   }
-  // Independent 3D trajectories wrap around a rotating sphere between the two objects.
-  // Depth controls perspective, luminosity, point size and the surrounding filaments.
-  function transfer(i,progress,from,to,time) {
-    const source=points[i],dest=points[i+1];
-    if(!source || !dest) return;
-    const t=clamp((progress-.105)/.79);
-    if (t<=0 || t>=1) return;
-    const a=range(0,.48,t),b=range(.52,1,t);
-    const peak=sin(t*Math.PI),pull=range(.035,.41,t)*(1-range(.59,.965,t));
-    const opacity=peak**1.4;
-    const radius=Math.min(w*(small?.29:.174),h*(small?.16:.278));
-    const centerX=w*.50,centerY=h*(small?.46:.50);
-    const ry=time*.32+6*t;
-    const tilt=(i===2?-.88:-.39)+.22*sin(time*.38);
-    const st=sin(tilt),ct=cos(tilt),size=Math.min(w/1250,1.5);
-    const stride=small ? 2:1;
-    ctx.save();
-    ctx.globalCompositeOperation='lighter';
-    const bloom=ctx.createRadialGradient(centerX,centerY,0,centerX,centerY,radius*1.6);
-    bloom.addColorStop(0,'#ff852816');bloom.addColorStop(.72,'#ee5e0b17');bloom.addColorStop(1,'#d7570300');
-    ctx.fillStyle=bloom;ctx.globalAlpha=pull;ctx.fillRect(0,0,w,h);
-    for(let j=0;j<count;j+=stride){
-      const d=orbit[j],q=source[j],p=dest[j];
-      const pos=ry+d.angle+2.6*d.y*peak;
-      const swirl=sin(2*Math.PI*t)*peak;
-      const spread=1+(.19*d.b+.62*d.j*d.j)*Math.abs(swirl)+.045*sin(pos+d.y*10);
-      let u=cos(pos)*d.r*spread,v=d.y*spread,z=sin(pos)*d.r*spread;
-      if(i===1) {
-        // Two perpendicular rings assemble as the audit chain enters.
-        const first=j%4<2;
-        const arc=d.y*Math.PI+ry*.41;
-        const tube=.16*spread;
-        const major=(.66+tube*cos(d.angle))*spread;
-        const ax=cos(arc)*major+(first?-.51:.51);
-        const ay=sin(arc)*major,az=sin(d.angle)*tube;
-        const yaw=ry*.32-1.22;
-        u=ax;
-        v=(first?ay:az)*cos(yaw)-(first?az:ay)*sin(yaw);
-        z=(first?ay:az)*sin(yaw)+(first?az:ay)*cos(yaw);
-      } else if(i===2) {
-        // Helical streams twist around a central axis.
-        const a=ry+tau*d.y*.88+(j%4<2?Math.PI:0)+.11*sin(d.angle);
-        const r=(.64+.095*cos(d.angle))*spread;
-        u=cos(a)*r;z=sin(a)*r;v=d.y*1.13;
-        if(j%13===0) {u*=d.c;z*=d.c;}
-      } else if(i===3) {
-        // A rotating sampling volume introduces computer vision.
-        const lim=.73/Math.max(Math.abs(u),Math.abs(v),Math.abs(z));
-        const rot=ry*.59;
-        const x=(u*cos(rot)-z*sin(rot))*lim;
-        z=(u*sin(rot)+z*cos(rot))*lim;u=x;v*=lim;
-      }
-      const k=1/(1-.27*z);
-      const px=centerX+radius*k*(u*ct-v*st);
-      const py=centerY+radius*k*(u*st+v*ct);
-      const x0=from.x+from.w*q[0],x1=to.x+to.w*p[0];
-      const y0=from.y+from.h*q[1],y1=to.y+to.h*p[1];
-      const travel=swirl*radius*.64*(d.j-.5);
-      const x=mix(mix(x0,px,a),x1,b)+travel;
-      const y=mix(mix(y0,py,a),y1,b)+travel*(d.b*2-1);
-      const shine=mix(q[2],p[2],t)*.55+.36*d.c;
-      const s=(.6+1.23*d.b)*k*(.65+.42*size);
-      ctx.fillStyle=tones[j%5];
-      ctx.globalAlpha=clamp(opacity*(.6+shine)*(.66+.39*z));
-      ctx.fillRect(x,y,s,s);
-      if(d.c>.955)ctx.drawImage(glow,x-5*s,y-5*s,s*10,s*10);
-    }
-    ctx.translate(centerX,centerY);
-    ctx.globalAlpha=.55*pull;ctx.lineWidth=.85;
-    for(let k=0;k<5;k++){
-      ctx.save();ctx.rotate(tilt+k*.24+time*.12+t*.4);
-      const r=radius*(1.21+.087*k);
-      const start=ry+k*.8;
-      ctx.strokeStyle=tones[k];ctx.globalAlpha=pull*(.21+.18*cos(k+time));
-      ctx.beginPath();ctx.ellipse(0,0,r,r*(.28+.09*k),0,start,start+Math.PI*1.45);ctx.stroke();
-      const x=r*cos(start),y=r*(.28+.09*k)*sin(start);
-      ctx.globalAlpha=pull;ctx.drawImage(glow,x-11,y-11,22,22);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
   function draw(ms) {
     frame=0;
     if(reduced.matches || document.hidden) return;
     frame=requestAnimationFrame(draw);
     const scroll=window.scrollY,t=ms*.001;
-    if(scroll===lastY && ms-previous<(scroll>layout[4].focus+h && scroll<handoff-h?46:31))return;
+    // Keep the middle static while reading. Only the two owls need continuous frames.
+    const reading=scroll>layout[0].end+h && scroll<handoff-h*1.25;
+    if(reading && lastY>layout[0].end+h && lastY<handoff-h*1.25 && !beat){
+      if(scroll===lastY || ms-previous<50)return;
+    }else if(scroll===lastY && ms-previous<31)return;
     previous=ms;lastY=scroll;
     mouseX+=(xAim-mouseX)*.07;mouseY+=(yAim-mouseY)*.07;
     ctx.clearRect(0,0,w,h);
     atmosphere(t,scroll);
     for(const path of bursts)burst(path.x,path.y,path.radius,path.u);
-    // Past Research, only the atmosphere and final flight need updating.
-    const beyond=scroll>layout[4].end+h;
+    // Past the hero, only the atmosphere and final flight need updating.
+    const beyond=scroll>layout[0].end+h;
     const poses=[];
-    let passing=-1,progress=0;
     for(let i=0;i<layout.length;i++){
       if(beyond && art[i].style.opacity==='0' && copies[i].style.opacity==='0')continue;
       const item=layout[i],before=layout[i-1],after=layout[i+1];
@@ -508,12 +362,11 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
       const delta=scroll<item.top?scroll-item.top:Math.max(0,scroll-item.end);
       const duration=delta<0 && before ? item.top-before.end : (after ? after.top-item.end : h);
       const pos=delta/Math.max(1,duration),dist=Math.abs(pos);
-      const last=i===layout.length-1 && pos>0;
       const drift=sin(1.06*t+i)* (i===0?3:8);
       const shift=range(.06,.58,dist);
-      const visibility=last ? 1-range(.32,.82,dist) : 1-range(.185,.515,dist);
+      const visibility=1-range(.185,.515,dist);
       const dx=(w*.5-item.x)*shift*.44+(small?0:mouseX*(i===0?12:18));
-      const dy=delta*(last?0:small?.82:.92)+drift+mouseY*7;
+      const dy=delta*(small?.82:.92)+drift+mouseY*7;
       const scale=1+.009*beat+shift*(i===0?.19:-.18)+.009*sin(t*.88+i);
       const rotation=i===0?0:sin(t*.69+i)*1.8+shift*Math.sign(pos)*15;
       const style=art[i].style;
@@ -522,7 +375,6 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
         style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+scale+') rotate('+rotation+'deg)';
       }
       poses.push({x:item.x+dx,y:item.y-scroll+dy,w:item.w*scale,h:item.h*scale});
-      if(after && pos>.105 && pos<.895){passing=i;progress=pos;}
       const c=copies[i].style;
       c.opacity=beyond ? 0 : small ? 1 : 1-range(.27,.49,dist);
       c.pointerEvents=small || dist<.46 ? '' : 'none';
@@ -549,29 +401,9 @@ if(location.protocol!=='file:' && (matchMedia('(pointer: coarse)').matches ||
         ctx.restore();
       }
     }
-    const active=movie(ms,scroll,poses);
-    if(opening && start && ms-start>2150)sheet(1,0);
+    movie(ms,scroll,poses);
     if(scroll>handoff-h*1.2 && scroll<=handoff){sheet(5,0);sheet(5,1)}
     if(scroll>contactTop && scroll<contactTop+h*.6){sheet(5,9);sheet(5,8)}
-    if(active!==lastScene){
-      if(active>=0)window.dispatchEvent(new CustomEvent('scenechange',{detail:active}));
-      lastScene=active;
-    }
-    if(active===0){
-      // Perspective projection of foreground sparks as the shield approaches.
-      const u=range(.41,.77,progress);
-      ctx.save();
-      ctx.globalCompositeOperation='lighter';
-      for(let j=0;j<65;j++){
-        const d=sparks[j],z=1.3-u*(.9+d.z*.24);
-        const r=Math.min(w,h)*(.16+d.x*.36)/z;
-        const size=(.55+d.z*1.75)/z;
-        ctx.globalAlpha=sin(Math.PI*u)*.7;
-        ctx.drawImage(glow,w/2+cos(d.phase)*r-size*5,h/2+sin(d.phase)*r-size*5,size*10,size*10);
-      }
-      ctx.restore();
-    }
-    if(passing>=0 && active!==passing) transfer(passing,progress,poses[passing],poses[passing+1],t);
     // Release the still only after the flight layer has fully faded, in either direction.
     const reveal=range(.86,.98,flightProgress(scroll));
     wings.style.visibility=reveal>0?'visible':'hidden';

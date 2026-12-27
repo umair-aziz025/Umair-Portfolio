@@ -30,12 +30,12 @@ The mechanical owl opens a tour of my security projects, published computer visi
 
 ```mermaid
 flowchart TD
-  A[Mechanical owl and signature] --> B[Security projects]
+  A[Mechanical owl and signature] --> B[Selected projects]
   B --> C[Research and published paper]
   B --> D[Case studies and project index]
   D --> C
-  C --> E[About and academic results]
-  E --> F[Skills and interactive reactor]
+  C --> E[About and full-stack experience]
+  E --> F[Skills and interactive map]
   F --> G[Highlights and credentials]
   G --> H[CTF write-ups]
   H --> I[Owl flight and contact]
@@ -89,6 +89,8 @@ The soundtrack is credited to ToFik DJ. If you fork this portfolio, replace the 
 | [PhishGuard Learn](https://github.com/umair-aziz025/phishguard-learn) | Teaches phishing recognition through interactive lessons. | React, TypeScript, Node.js |
 | [Safety Compliance Detection](https://umair-portfolio-gamma-lyart.vercel.app/#research) | Tracks workers and matches protective equipment to each individual. | Python, YOLOv8l, Flask, PostgreSQL |
 | [Dukaan Saathi](https://github.com/umair-aziz025/dukaan-saathi) | Supports multilingual orders and inventory updates for local shops. | React Native, Firebase, voice recognition |
+| [AI Balance Assist](https://github.com/umair-aziz025/berg-balance-ai) | Helps physiotherapists review movement and compare visits. | React Native, MoveNet, Express, Firebase |
+| [NazarSaathi](https://github.com/umair-aziz025/NazarSaathi) | Reads text and describes nearby objects in English or Urdu. | Object detection, OCR |
 
 ## 🔬 Research and recognition
 
@@ -100,17 +102,11 @@ My first-author paper combines equipment detection, worker tracking and a dashbo
 - [Highlights](https://umair-portfolio-gamma-lyart.vercel.app/#highlights) includes the NYLP AI Hackathon, ZeroTrace CTF, OffSec competitions and professional credentials.
 - [Field notes](https://umair-portfolio-gamma-lyart.vercel.app/#writeups) links to my CTF archive covering cryptography, forensics, reverse engineering and web security.
 
-## ⚙️ How the 11 animations work
+## ⚙️ Motion and performance
 
-| Media | Role | Controller |
-| --- | --- | --- |
-| Six WebP sprite sequences in `reels/` | Owl intro, four project and research transitions, final flight | [motion.js](motion.js) |
-| `media/07.mp4` and `08.mp4` | Research to feather to academic medal | [studio.js](studio.js) |
-| `media/09.mp4` | Medal to skills reactor | [studio.js](studio.js) |
-| `media/10.mp4` | Reactor to trophy | [studio.js](studio.js) |
-| `media/11.mp4` | Trophy to owl, followed by the flight and the static contact artwork | [studio.js](studio.js) and [motion.js](motion.js) |
+The opening owl and the flight into Contact use scroll-aware frame playback. The final winged owl stays in place after the flight. Reduced motion keeps the artwork still.
 
-Scroll position determines the transition frames in both directions. A bounded sprite cache limits image decoding during fast scrolling. The video controller loads nearby clips and releases distant ones. Reduced-motion preferences switch off the cinematic playback and keep the content accessible.
+Between the owls, project previews use WebP images and vector artwork. The experience timeline uses HTML and the skills map uses SVG. The page skips the old middle video clips and sprite sequences.
 
 ## 📁 Repository guide
 
@@ -118,8 +114,9 @@ Scroll position determines the transition frames in both directions. A bounded s
 | --- | --- |
 | [index.html](index.html) | Page sections, project links, media references and dialogs |
 | [styles.css](styles.css) | Responsive layouts, theme colours, signature lettering and glitch animations |
+| [folio.css](folio.css) | Project gallery, experience timeline, responsive skills map and section layouts |
 | [motion.js](motion.js) | Canvas rendering, owl playback, scroll transitions and particles |
-| [studio.js](studio.js) | Video timing, themes, command palette, terminal, GitHub statistics, skills and achievements |
+| [studio.js](studio.js) | Themes, command palette, terminal, GitHub statistics, skills and achievements |
 | [site.js](site.js) | Navigation, project filters, audio playback, frequency analysis and mechanical sounds |
 | [assets/](assets/) | Artwork and local Manrope, Inter, IBM Plex Mono and Mrs Saint Delafield fonts |
 | [reels/](reels/) | WebP sprite sheets |
@@ -153,7 +150,7 @@ The GitHub repository is connected to [Vercel production](https://umair-portfoli
 ## 🧪 Release checklist
 
 - [ ] Test a desktop browser, a phone in portrait and landscape, and a phone requesting the desktop site.
-- [ ] Scroll through all 11 animations in both directions. Check for duplicate artwork, clipped text and visible video edges.
+- [ ] Scroll in both directions. Check both owl sequences and confirm the middle sections request no videos.
 - [ ] Check Home, Back to top, the idle replay and the final static owl.
 - [ ] Confirm the MP3 stays unloaded until sound is enabled. Test pause, resume, looping and the visualiser.
 - [ ] Try all five themes, touch gestures, keyboard navigation and reduced motion.
