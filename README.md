@@ -96,7 +96,7 @@ My first-author paper combines equipment detection, worker tracking and a dashbo
 
 ## ⚙️ Motion and performance
 
-The opening owl uses scroll-aware frame playback. Each view ends with Contact and displays the original spread-wing owl. A trimmed, reversible excerpt from the closing film plays on viewport entry and after 15 seconds at rest, then returns to the identical first-frame still. Between replays, the original head and pupil pixels respond to cursor movement or gentle idle glances. The rendered frame feathers into the page background. Reduced motion keeps the artwork still; playback is muted and deferred until the owl is visible.
+The opening owl uses scroll-aware frame playback. Each view ends with Contact and displays the original spread-wing owl. A trimmed, reversible excerpt from the closing film plays on viewport entry and after 15 seconds at rest, then returns to the identical first-frame still. Between replays, the original head and pupil pixels respond to cursor movement or gentle idle glances while the wings flex in a continuous, softly paced stroke. The rendered frame feathers into the page background. Reduced motion keeps the artwork still; playback is muted and deferred until the owl is visible.
 
 Selected work shows three projects on desktop, two on tablets and one on phones. It advances one card after five seconds in view. Use the arrows, swipe or pause playback. Reduced motion starts the carousel paused.
 

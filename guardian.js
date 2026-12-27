@@ -14,7 +14,7 @@
  video.setAttribute('aria-hidden','true');
  owl.insertBefore(video,owl.querySelector('.owl-glow'));
  const restMs=15000, entryMs=350;
- let inView=false, failed=false, playing=false, timer=0, run=0;
+ let inView=false, failed=false, playing=false, timer=0, run=0, nextPlayAt=0;
  // The hero uses a four-second amber pulse and bass-driven enlargement.
  // Track the actual iris positions in the closing film (sampled from its frames).
  const eyeTrack=[
@@ -79,10 +79,50 @@
   if(!ctx)return {wake(){},pause(){}};
   const W=896,H=504,X=346,Y=119,PW=204,PH=210,CX=448,CY=221;
   let source,patch,weights,raf=0,last=0,lookX=0,lookY=0,aimX=0,aimY=0,active=false,touchUntil=0;
+  const WY=420, root=102, wingWidth=X;
+  let wingStart=0,wingPatches,wingFade;
+  const wingShift=new Float32Array(wingWidth),wingFlex=new Float32Array(wingWidth);
   const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
   function falloff(d,inner){
    const t=clamp((d-inner)/(1-inner),0,1);
    return 1-t*t*(3-2*t);
+  }
+  // Vertical texture displacement across each full wing. Its weight is zero at
+  // the shoulder and the image edges, so feathers bend together without seams.
+  function paintWings(now){
+   if(!wingStart)wingStart=now;
+   const age=now-wingStart,phase=age/3600*Math.PI*2;
+   const ease=n=>{n=clamp(n,0,1);return n*n*(3-2*n)};
+   const settling=nextPlayAt?ease((nextPlayAt-now)/500):1;
+   const gain=ease(age/650)*settling;
+   const src=source.data, stride=W*4;
+   for(let side=0;side<2;side++){
+    const left=side===0,ox=left?0:X+PW;
+    const patch=wingPatches[side],data=patch.data;
+    for(let u=0;u<wingWidth;u++){
+     const px=ox+u;
+     const d=clamp((Math.abs(px-CX)-root)/(CX-root),0,1);
+     const weight=d*d*(3-2*d);
+     const wave=phase-d*.48+(left?-.065:.065);
+     // Slight phase lag toward the tips gives a flexible feathered stroke.
+     wingShift[u]=gain*weight*((34+beat*5)*Math.sin(wave)+4*d*Math.sin(2*wave));
+     wingFlex[u]=gain*weight*.035*Math.sin(wave+.8);
+    }
+    let o=0;
+    for(let y=0;y<WY;y++){
+     const f=wingFade[y],dy=y-CY,base=ox*4;
+     for(let u=0;u<wingWidth;u++,o+=4){
+      let sy=y-(wingShift[u]+dy*wingFlex[u])*f;
+      if(sy<0)sy=0;else if(sy>H-2)sy=H-2;
+      const iy=sy|0,q=sy-iy,a=iy*stride+base+u*4,b=a+stride;
+      data[o]=src[a]+(src[b]-src[a])*q;
+      data[o+1]=src[a+1]+(src[b+1]-src[a+1])*q;
+      data[o+2]=src[a+2]+(src[b+2]-src[a+2])*q;
+      data[o+3]=255;
+     }
+    }
+    ctx.putImageData(patch,ox,0);
+   }
   }
   function paint(x,y,pulse){
    const data=patch.data, src=source.data;
@@ -126,6 +166,11 @@
     ctx.drawImage(img,0,0);
     source=ctx.getImageData(0,0,W,H);
     patch=ctx.createImageData(PW,PH);
+    wingPatches=[ctx.createImageData(wingWidth,WY),ctx.createImageData(wingWidth,WY)];
+    wingFade=Float32Array.from({length:WY},(_,y)=>{
+     const v=clamp(Math.min(y/48,(WY-1-y)/65),0,1);
+     return v*v*(3-2*v);
+    });
     weights=new Float32Array(PW*PH);
     for(let v=0;v<PH;v++)for(let u=0;u<PW;u++){
      const dx=(X+u-CX)/91,dy=(Y+v-CY)/97;
@@ -149,13 +194,14 @@
    const targetY=active?aimY:Math.sin(t*.46)*.13;
    lookX+=(targetX-lookX)*.19;lookY+=(targetY-lookY)*.19;
    const pulse=eyePulse(now);
+   paintWings(now);
    paint(lookX,lookY,pulse);
    lightEyes(428+12*lookX,223+4.5*lookY+.7*lookX,467+12*lookX,223+4.5*lookY-.7*lookX,now);
    owl.classList.add('guardian-tracking');
   }
   function wake(){if(available()&&!raf)raf=requestAnimationFrame(tick)}
   function pause(){
-   cancelAnimationFrame(raf);raf=0;last=0;
+   cancelAnimationFrame(raf);raf=0;last=0;wingStart=0;
    owl.classList.remove('guardian-tracking');
   }
   function aim(e){
@@ -178,7 +224,7 @@
  function eligible(){
   return inView && !calm.matches && !document.hidden && !failed;
  }
- function clear(){clearTimeout(timer);timer=0}
+ function clear(){clearTimeout(timer);timer=0;nextPlayAt=0}
  function stop(){
   clear();++run;playing=false;
   owl.classList.remove('guardian-playing');
@@ -188,10 +234,13 @@
  }
  function schedule(delay){
   clear();
-  if(eligible())timer=setTimeout(perform,delay);
+  if(eligible()){
+   nextPlayAt=performance.now()+delay;
+   timer=setTimeout(perform,delay);
+  }
  }
  function perform(){
-  timer=0;
+  timer=0;nextPlayAt=0;
   if(!eligible()||playing)return;
   if(document.body.classList.contains('menu-open')||document.querySelector('dialog[open]')){
    schedule(1000);return;
