@@ -232,16 +232,14 @@ main > #awards .rail article button{height:100%}
 /* A small molten current follows the existing owl mark, without affecting its link or spacing. */
 .wordmark .mark-emblem{position:relative;display:block;flex:none;line-height:0}
 .wordmark .mark-current{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:hidden;mask:url("assets/mark.svg") center/100% 100% no-repeat;filter:hue-rotate(var(--owl-tone,0deg));transition:filter .62s ease-in-out}
-.wordmark .mark-trace{fill:none;stroke:#ffe9ba;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:23 110;stroke-dashoffset:24;opacity:0;filter:drop-shadow(0 0 1.3px #ff9b35)}
+.wordmark .mark-trace{fill:none;stroke:#ffe9ba;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22 78;stroke-dashoffset:0;opacity:.94;filter:drop-shadow(0 0 1.3px #ff9b35)}
 @media(prefers-reduced-motion:no-preference){
- .wordmark .mark-brow{animation:markCurrent 8.2s linear infinite}
- .wordmark .mark-face{animation:markCurrent 8.2s linear .32s infinite}
+ .wordmark .mark-brow{animation:markCurrent 3.2s linear infinite}
+ .wordmark .mark-face{animation:markCurrent 3.2s linear -1.05s infinite}
 }
 @keyframes markCurrent{
- 0%,6%{opacity:0;stroke-dashoffset:24}
- 11%{opacity:.98;stroke-dashoffset:-4}
- 24%{opacity:.92;stroke-dashoffset:-76}
- 31%,100%{opacity:0;stroke-dashoffset:-108}
+ from{stroke-dashoffset:0}
+ to{stroke-dashoffset:-100}
 }
 @media(min-width:761px) and (max-width:920px){.bar .wordmark .mark-emblem{display:none}}
 @media(max-width:510px){.bar .wordmark .mark-emblem{display:none}}
