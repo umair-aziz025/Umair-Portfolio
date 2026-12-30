@@ -245,11 +245,15 @@ main > #awards .rail article button{height:100%}
 @media(max-width:510px){.bar .wordmark .mark-emblem{display:none}}
 @media(prefers-reduced-motion:reduce){.wordmark .mark-current{display:none}}
 
-/* Keep the role and specialisms on separate lines beside the owl. */
-.hero .roles{display:block;font-size:clamp(1rem,1.55vw,2rem)}
+/* Keep the two pairs of roles on separate lines beside the owl. */
+.hero .roles{display:block;font-size:clamp(.875rem,1.55vw,2rem)}
 .hero .roles span{display:block;text-wrap:balance}
 .hero .roles b{margin-inline:.2em}
-.hero .roles span + span{font-size:.88em;margin-top:.14em}
+.hero .roles span + span{margin-top:.14em}
 @media(max-width:760px),(max-width:1280px) and (max-aspect-ratio:4/5){
-  .hero .roles{font-size:clamp(.875rem,4.25vw,1.35rem)}
+  .hero .roles{font-size:clamp(.75rem,3.65vw,1.35rem)}
+}
+@media(max-width:400px) and (max-height:660px){
+  .hero .actions{justify-content:flex-start;gap:8px}
+  .hero .actions .btn{padding-inline:7px}
 }
